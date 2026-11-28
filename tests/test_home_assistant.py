@@ -16,11 +16,21 @@ from homeassistant.data_entry_flow import FlowResultType  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
 
 DOMAIN = "solar_payback"
+REPO_COMPONENTS = str(__import__("pathlib").Path(__file__).resolve().parent.parent / "custom_components")
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(recorder_mock, enable_custom_integrations):
-    """L'historique (recorder) doit être prêt avant Home Assistant."""
+def auto_enable_custom_integrations(recorder_mock, enable_custom_integrations, hass):
+    """L'historique (recorder) doit être prêt avant Home Assistant.
+
+    L'outil de test charge son propre paquet custom_components : on y ajoute le nôtre.
+    """
+    import custom_components
+    from homeassistant import loader
+
+    if REPO_COMPONENTS not in list(custom_components.__path__):
+        custom_components.__path__.append(REPO_COMPONENTS)
+    hass.data.pop(loader.DATA_CUSTOM_COMPONENTS, None)
     yield
 
 
