@@ -28,8 +28,19 @@ def _sum(days: Days, key: str, field: str, start: date | None = None, end: date 
     return s
 
 
+ACTIVITY = ("production", "charge", "discharge", "routed", "exported", "imported")
+
+
 def _first_day(days: Days, key: str) -> date | None:
-    ks = sorted(dk for dk, rows in days.items() if key in rows)
+    """Premier jour où les compteurs de cet investissement ont vraiment bougé.
+
+    Une ligne à zéro (batterie en service mais compteur pas encore enregistré, ou
+    remis à zéro) ne compte pas : sinon l'historique paraîtrait plus long qu'il n'est.
+    """
+    ks = sorted(
+        dk for dk, rows in days.items()
+        if key in rows and any(abs(rows[key].get(f, 0.0)) > 1e-6 for f in ACTIVITY)
+    )
     return date.fromisoformat(ks[0]) if ks else None
 
 
@@ -60,8 +71,8 @@ def investment_summary(
         out["savings_total"] += rep
         out["report_gains"] = rep
         estimated = estimated | {inv.id}
-    first = _first_day(days, inv.id) or inv.start
-    history_days = max(0, (today - max(first, inv.start)).days + 1)
+    first = _first_day(days, inv.id)
+    history_days = max(0, (today - max(first, inv.start)).days + 1) if first else 0
     year_ago = today - timedelta(days=364)
     last_year = _sum(days, inv.id, "gain", year_ago, today)
     cost = F.net_cost(inv, today)
@@ -99,7 +110,7 @@ def investment_summary(
         cycles = {inv.id: _sum(days, inv.id, "cycles")}
         for x in inv.extensions:
             cycles[x.id] = _sum(days, inv.id, "cycles", x.start)
-        sc = F.storage_cost(inv, today, eff, cycles)
+        sc = F.storage_cost(inv, today, eff, cycles, first)
         c_kwh = _sum(days, inv.id, "charge", year_ago, today)
         c_eur = _sum(days, inv.id, "charge_cost", year_ago, today)
         out.update(

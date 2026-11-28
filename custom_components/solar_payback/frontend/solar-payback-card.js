@@ -9,7 +9,7 @@
  *   show_monthly: false      # bilan mensuel
  *   show_energy: false       # autoconsommation et autoproduction
  */
-const SP_VERSION = "1.0.0";
+const SP_VERSION = "1.0.1";
 const SP_DOMAIN = "solar_payback";
 const HELP_KEYS = ["summary", "curve", "investments", "batteries", "monthly", "energy", "estimated"];
 const BLOCKS = ["show_curve", "show_investments", "show_batteries", "show_monthly", "show_energy"];

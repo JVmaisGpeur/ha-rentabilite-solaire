@@ -136,10 +136,14 @@ def efficiency(charged: float, discharged: float, default: float, min_kwh: float
     return default, False
 
 
-def storage_cost(inv: Investment, today: date, eff: float, cycles_done: dict[str, float]) -> float | None:
+def storage_cost(
+    inv: Investment, today: date, eff: float, cycles_done: dict[str, float], data_since: date | None = None
+) -> float | None:
     """Coût de stockage (€ par kWh restitué) : moyenne des modules pondérée par la capacité.
 
     `cycles_done` : cycles équivalents faits par module (id → cycles) depuis sa mise en service.
+    `data_since` : premier jour où les compteurs de la batterie ont bougé ; les cycles par an
+    se mesurent sur cette période (au moins 30 jours), sinon les cycles garantis servent.
     Au-delà de la durée de vie, le calcul se fait sur la durée réelle.
     """
     eff = min(max(eff, 0.5), 1.0)
@@ -148,9 +152,10 @@ def storage_cost(inv: Investment, today: date, eff: float, cycles_done: dict[str
         if start > today or cap <= 0:
             continue
         age = years_between(start, today)
+        measured = years_between(max(start, data_since or start), today)
         done = cycles_done.get(mid, 0.0)
-        if age >= 30 / 365.25 and done > 0:
-            per_year = done / age
+        if measured >= 30 / 365.25 and done > 0:
+            per_year = done / measured
             expected = min(float(cycles), per_year * max(life, age))
         else:
             expected = float(cycles)

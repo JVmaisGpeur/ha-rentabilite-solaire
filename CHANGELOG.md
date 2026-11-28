@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 – 28/11/2026
+
+- **Correction** : l'historique d'un investissement commence au premier jour où ses compteurs ont vraiment bougé, et non à sa date de mise en service. Avec des compteurs de batterie récents (remis à zéro, ou installés après la batterie), le coût de stockage sortait énorme (cycles par an mesurés sur toute la vie de la batterie) et aucune date d'amortissement n'était donnée. Les cycles par an se mesurent maintenant sur la période réellement enregistrée (au moins 30 jours, sinon les cycles garantis), et la date reste « provisoire » tant que l'historique fait moins d'un an.
+
 ## 1.0.0 – 28/11/2026
 
 Première version.
