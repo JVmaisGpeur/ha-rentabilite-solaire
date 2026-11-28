@@ -19,7 +19,8 @@ DOMAIN = "solar_payback"
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
+def auto_enable_custom_integrations(recorder_mock, enable_custom_integrations):
+    """L'historique (recorder) doit être prêt avant Home Assistant."""
     yield
 
 
@@ -52,7 +53,7 @@ async def _run_wizard(hass: HomeAssistant):
     return r["result"]
 
 
-async def test_assistant_et_chargement(hass: HomeAssistant, recorder_mock) -> None:
+async def test_assistant_et_chargement(recorder_mock, hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, "http", {})
     entry = await _run_wizard(hass)
     await hass.async_block_till_done()
@@ -68,7 +69,7 @@ async def test_assistant_et_chargement(hass: HomeAssistant, recorder_mock) -> No
     assert hass.services.has_service(DOMAIN, "export_report")
 
 
-async def test_options_ajouter_une_depense(hass: HomeAssistant, recorder_mock) -> None:
+async def test_options_ajouter_une_depense(recorder_mock, hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, "http", {})
     entry = await _run_wizard(hass)
     await hass.async_block_till_done()
