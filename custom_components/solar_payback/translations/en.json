@@ -1,0 +1,534 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Solar payback",
+        "description": "How much your installation has earned, when it will pay for itself, and what each kWh really costs. Read-only: nothing is controlled.",
+        "data": {
+          "currency": "Currency"
+        }
+      },
+      "meters": {
+        "title": "Meters",
+        "description": "Cumulative energy meters of any brand (kWh or Wh). The Energy dashboard meters are suggested.",
+        "data": {
+          "solar_meter": "Solar production",
+          "import_meter": "Grid import",
+          "export_meter": "Grid export"
+        },
+        "data_description": {
+          "export_meter": "Required even without a resale contract."
+        }
+      },
+      "prices": {
+        "title": "Prices",
+        "description": "Each kWh is valued at the price it would have cost when it was used.",
+        "data": {
+          "price_source": "Purchase price source",
+          "resale_price": "Resale price of the surplus"
+        },
+        "data_description": {
+          "resale_price": "Used when no other source gives it. 0 without a resale contract."
+        }
+      },
+      "tariff": {
+        "title": "Electricity tariffs",
+        "data": {
+          "tariff_entry": "Contract"
+        }
+      },
+      "price_entity": {
+        "title": "Price entity",
+        "data": {
+          "price_entity": "Purchase price (€/kWh)",
+          "resale_entity": "Resale price (€/kWh)"
+        },
+        "data_description": {
+          "price_entity": "Its hourly history is read. A correction made afterwards is not visible in it."
+        }
+      },
+      "grid": {
+        "title": "Price grid",
+        "description": "Prices in force from the given date. Add a new dated grid at each price or offer change (Configure).",
+        "data": {
+          "start": "In force from",
+          "kind": "Offer",
+          "price": "Base price",
+          "hp": "Peak price",
+          "hc": "Off-peak price",
+          "hc_ranges": "Off-peak hours",
+          "resale": "Resale price"
+        },
+        "data_description": {
+          "hc_ranges": "For example 22:00-06:00, or 12:30-14:30, 23:30-07:30"
+        }
+      },
+      "solar": {
+        "title": "Solar installation",
+        "description": "Your first investment: the panels.",
+        "data": {
+          "name": "Name",
+          "start": "Commissioning date",
+          "cost": "Cost incl. VAT (hardware + installation)",
+          "kwp": "Peak power",
+          "capacity_kwh": "Usable capacity",
+          "charge_meter": "Charge energy meter(s), plug side",
+          "discharge_meter": "Discharge energy meter(s), plug side",
+          "routed_meter": "Routed energy meter"
+        },
+        "data_description": {
+          "start": "Start of the calculation for this investment.",
+          "kwp": "Optional; used to share a common production meter between several installations.",
+          "charge_meter": "Energy taken from the house to charge. For Zendure: \"Energy taken from the grid\" of each unit (added together).",
+          "discharge_meter": "Energy given back to the house. For Zendure: \"Energy supplied to the home\" of each unit.",
+          "routed_meter": "For an F1ATB router: total routed energy."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "subsidies": "Subsidies and grants",
+              "annual_fees": "Annual fees (maintenance, insurance, monitoring)",
+              "lifetime_years": "Lifetime",
+              "degradation": "Yearly output loss",
+              "expected_kwh_year": "Expected yearly production",
+              "solar_meter": "Own production meter",
+              "cycles": "Guaranteed cycles",
+              "charge_grid_meter": "Charge energy from the grid (Zendure 1.7.0)",
+              "charge_solar_meter": "Charge energy from solar (Zendure 1.7.0)",
+              "internal_meters": "Internal (cell side) meters only",
+              "ref_price": "Reference price of hot water",
+              "loan_amount": "Loan amount",
+              "loan_rate": "Loan rate",
+              "loan_years": "Loan duration",
+              "report_date": "Carried-over figures: date",
+              "report_kwh": "Carried-over: production up to that date",
+              "report_self_rate": "Carried-over: estimated self-consumption rate",
+              "report_gains": "Carried-over: savings up to that date (instead)"
+            },
+            "data_description": {
+              "lifetime_years": "Solar 25 years, battery 10 years by default. For a battery, its life ends at the first of years or cycles.",
+              "expected_kwh_year": "Empty: measured over the last 12 months, otherwise peak power × 1,000.",
+              "solar_meter": "Empty: the common production meter, shared in proportion to the peak power (marked \"estimated\").",
+              "charge_grid_meter": "Without them, the charge counts as solar as long as the hour's production allows it (\"estimated\").",
+              "internal_meters": "These meters forget the converter losses: the efficiency shown is too good.",
+              "ref_price": "Empty: the day's off-peak price.",
+              "report_date": "For an installation commissioned before Home Assistant: production read in the manufacturer's app, or directly an amount. Marked \"estimated\"."
+            }
+          }
+        }
+      },
+      "batteries": {
+        "title": "Batteries",
+        "description": "Do you have batteries?",
+        "menu_options": {
+          "battery": "Add a battery",
+          "summary": "No (more) battery: finish"
+        }
+      },
+      "battery": {
+        "title": "Battery",
+        "description": "One sheet per battery, or one for a group.",
+        "data": {
+          "name": "Name",
+          "start": "Commissioning date",
+          "cost": "Cost incl. VAT (hardware + installation)",
+          "kwp": "Peak power",
+          "capacity_kwh": "Usable capacity",
+          "charge_meter": "Charge energy meter(s), plug side",
+          "discharge_meter": "Discharge energy meter(s), plug side",
+          "routed_meter": "Routed energy meter"
+        },
+        "data_description": {
+          "start": "Start of the calculation for this investment.",
+          "kwp": "Optional; used to share a common production meter between several installations.",
+          "charge_meter": "Energy taken from the house to charge. For Zendure: \"Energy taken from the grid\" of each unit (added together).",
+          "discharge_meter": "Energy given back to the house. For Zendure: \"Energy supplied to the home\" of each unit.",
+          "routed_meter": "For an F1ATB router: total routed energy."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "subsidies": "Subsidies and grants",
+              "annual_fees": "Annual fees (maintenance, insurance, monitoring)",
+              "lifetime_years": "Lifetime",
+              "degradation": "Yearly output loss",
+              "expected_kwh_year": "Expected yearly production",
+              "solar_meter": "Own production meter",
+              "cycles": "Guaranteed cycles",
+              "charge_grid_meter": "Charge energy from the grid (Zendure 1.7.0)",
+              "charge_solar_meter": "Charge energy from solar (Zendure 1.7.0)",
+              "internal_meters": "Internal (cell side) meters only",
+              "ref_price": "Reference price of hot water",
+              "loan_amount": "Loan amount",
+              "loan_rate": "Loan rate",
+              "loan_years": "Loan duration",
+              "report_date": "Carried-over figures: date",
+              "report_kwh": "Carried-over: production up to that date",
+              "report_self_rate": "Carried-over: estimated self-consumption rate",
+              "report_gains": "Carried-over: savings up to that date (instead)"
+            },
+            "data_description": {
+              "lifetime_years": "Solar 25 years, battery 10 years by default. For a battery, its life ends at the first of years or cycles.",
+              "expected_kwh_year": "Empty: measured over the last 12 months, otherwise peak power × 1,000.",
+              "solar_meter": "Empty: the common production meter, shared in proportion to the peak power (marked \"estimated\").",
+              "charge_grid_meter": "Without them, the charge counts as solar as long as the hour's production allows it (\"estimated\").",
+              "internal_meters": "These meters forget the converter losses: the efficiency shown is too good.",
+              "ref_price": "Empty: the day's off-peak price.",
+              "report_date": "For an installation commissioned before Home Assistant: production read in the manufacturer's app, or directly an amount. Marked \"estimated\"."
+            }
+          }
+        }
+      },
+      "summary": {
+        "title": "Summary",
+        "description": "Investments:\n{investments}\n\nThe past is calculated in the background, hour by hour, from your meters' long-term statistics. Routers, extensions, expenses and warranties are added later in Configure."
+      }
+    },
+    "error": {
+      "required": "Required",
+      "hphc_prices": "Enter the peak and off-peak prices.",
+      "ranges": "Off-peak hours not understood (example: 22:00-06:00)."
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured: use Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solar payback",
+        "menu_options": {
+          "add_investment": "Add an investment",
+          "edit_investment": "Edit an investment (date, cost…)",
+          "remove_investment": "Remove an investment",
+          "extension": "Add a battery extension",
+          "expense": "Add an expense or replacement",
+          "component": "Add a component and its warranty",
+          "meters": "Meters",
+          "prices": "Prices",
+          "add_grid": "Add a dated price grid",
+          "advanced": "Advanced settings"
+        }
+      },
+      "add_investment": {
+        "title": "Add an investment",
+        "data": {
+          "kind": "Type"
+        }
+      },
+      "edit_investment": {
+        "title": "Edit an investment",
+        "data": {
+          "investment": "Investment"
+        }
+      },
+      "remove_investment": {
+        "title": "Remove an investment",
+        "description": "Its figures leave the total.",
+        "data": {
+          "investment": "Investment"
+        }
+      },
+      "investment": {
+        "title": "Investment",
+        "data": {
+          "name": "Name",
+          "start": "Commissioning date",
+          "cost": "Cost incl. VAT (hardware + installation)",
+          "kwp": "Peak power",
+          "capacity_kwh": "Usable capacity",
+          "charge_meter": "Charge energy meter(s), plug side",
+          "discharge_meter": "Discharge energy meter(s), plug side",
+          "routed_meter": "Routed energy meter"
+        },
+        "data_description": {
+          "start": "Start of the calculation for this investment.",
+          "kwp": "Optional; used to share a common production meter between several installations.",
+          "charge_meter": "Energy taken from the house to charge. For Zendure: \"Energy taken from the grid\" of each unit (added together).",
+          "discharge_meter": "Energy given back to the house. For Zendure: \"Energy supplied to the home\" of each unit.",
+          "routed_meter": "For an F1ATB router: total routed energy."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "subsidies": "Subsidies and grants",
+              "annual_fees": "Annual fees (maintenance, insurance, monitoring)",
+              "lifetime_years": "Lifetime",
+              "degradation": "Yearly output loss",
+              "expected_kwh_year": "Expected yearly production",
+              "solar_meter": "Own production meter",
+              "cycles": "Guaranteed cycles",
+              "charge_grid_meter": "Charge energy from the grid (Zendure 1.7.0)",
+              "charge_solar_meter": "Charge energy from solar (Zendure 1.7.0)",
+              "internal_meters": "Internal (cell side) meters only",
+              "ref_price": "Reference price of hot water",
+              "loan_amount": "Loan amount",
+              "loan_rate": "Loan rate",
+              "loan_years": "Loan duration",
+              "report_date": "Carried-over figures: date",
+              "report_kwh": "Carried-over: production up to that date",
+              "report_self_rate": "Carried-over: estimated self-consumption rate",
+              "report_gains": "Carried-over: savings up to that date (instead)"
+            },
+            "data_description": {
+              "lifetime_years": "Solar 25 years, battery 10 years by default. For a battery, its life ends at the first of years or cycles.",
+              "expected_kwh_year": "Empty: measured over the last 12 months, otherwise peak power × 1,000.",
+              "solar_meter": "Empty: the common production meter, shared in proportion to the peak power (marked \"estimated\").",
+              "charge_grid_meter": "Without them, the charge counts as solar as long as the hour's production allows it (\"estimated\").",
+              "internal_meters": "These meters forget the converter losses: the efficiency shown is too good.",
+              "ref_price": "Empty: the day's off-peak price.",
+              "report_date": "For an installation commissioned before Home Assistant: production read in the manufacturer's app, or directly an amount. Marked \"estimated\"."
+            }
+          }
+        }
+      },
+      "extension": {
+        "title": "Battery extension",
+        "description": "Extra pack or second unit added at a later date. Amortised separately, with its share of the gains in proportion to its capacity.",
+        "data": {
+          "investment": "Investment",
+          "start": "Date added",
+          "cost": "Cost",
+          "capacity_kwh": "Usable capacity added",
+          "cycles": "Guaranteed cycles",
+          "lifetime_years": "Lifetime",
+          "warranty_end": "End of warranty"
+        }
+      },
+      "expense": {
+        "title": "Expense or replacement",
+        "description": "A replacement done is added to the cost at its date (0 € under warranty); a planned one enters the projection.",
+        "data": {
+          "investment": "Investment",
+          "when": "Date",
+          "amount": "Amount",
+          "label": "Label",
+          "planned": "Planned (not done yet)",
+          "enabled": "Included in the projection",
+          "under_warranty": "Under warranty (0 €)"
+        }
+      },
+      "component": {
+        "title": "Component",
+        "description": "A notification is sent 3 months before the end of the warranty.",
+        "data": {
+          "investment": "Investment",
+          "name": "Component (panels, inverter, gateway…)",
+          "warranty_end": "End of warranty"
+        }
+      },
+      "meters": {
+        "title": "Meters",
+        "description": "Cumulative energy meters of any brand (kWh or Wh). The Energy dashboard meters are suggested.",
+        "data": {
+          "solar_meter": "Solar production",
+          "import_meter": "Grid import",
+          "export_meter": "Grid export"
+        },
+        "data_description": {
+          "export_meter": "Required even without a resale contract."
+        }
+      },
+      "prices": {
+        "title": "Prices",
+        "description": "Each kWh is valued at the price it would have cost when it was used.",
+        "data": {
+          "price_source": "Purchase price source",
+          "resale_price": "Resale price of the surplus"
+        },
+        "data_description": {
+          "resale_price": "Used when no other source gives it. 0 without a resale contract."
+        }
+      },
+      "tariff": {
+        "title": "Electricity tariffs",
+        "data": {
+          "tariff_entry": "Contract"
+        }
+      },
+      "price_entity": {
+        "title": "Price entity",
+        "data": {
+          "price_entity": "Purchase price (€/kWh)",
+          "resale_entity": "Resale price (€/kWh)"
+        },
+        "data_description": {
+          "price_entity": "Its hourly history is read. A correction made afterwards is not visible in it."
+        }
+      },
+      "add_grid": {
+        "title": "Price grid",
+        "description": "Prices in force from the given date. Add a new dated grid at each price or offer change (Configure).",
+        "data": {
+          "start": "In force from",
+          "kind": "Offer",
+          "price": "Base price",
+          "hp": "Peak price",
+          "hc": "Off-peak price",
+          "hc_ranges": "Off-peak hours",
+          "resale": "Resale price"
+        },
+        "data_description": {
+          "hc_ranges": "For example 22:00-06:00, or 12:30-14:30, 23:30-07:30"
+        }
+      },
+      "advanced": {
+        "title": "Advanced settings",
+        "data": {
+          "price_growth": "Yearly electricity price rise (projection)",
+          "discount": "Discount rate",
+          "default_efficiency": "Battery efficiency while the history is short",
+          "notify_warranty": "Notify 3 months before a warranty ends"
+        },
+        "data_description": {
+          "discount": "0 %: plain kWh price; above: discounted (LCOE)."
+        }
+      }
+    },
+    "error": {
+      "required": "Required",
+      "hphc_prices": "Enter the peak and off-peak prices.",
+      "ranges": "Off-peak hours not understood (example: 22:00-06:00)."
+    }
+  },
+  "selector": {
+    "price_source": {
+      "options": {
+        "tarifs": "Electricity tariffs integration",
+        "entity": "A price entity",
+        "grid": "A grid entered here"
+      }
+    },
+    "grid_kind": {
+      "options": {
+        "base": "Base",
+        "hphc": "Peak / off-peak"
+      }
+    },
+    "kind": {
+      "options": {
+        "solar": "Solar",
+        "battery": "Battery",
+        "router": "Hot water router",
+        "other": "Other"
+      }
+    }
+  },
+  "device": {
+    "installation": {
+      "name": "Installation"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "savings_total": {
+        "name": "Total savings"
+      },
+      "savings_today": {
+        "name": "Savings today"
+      },
+      "savings_month": {
+        "name": "Savings this month"
+      },
+      "savings_year": {
+        "name": "Savings this year"
+      },
+      "net_cost": {
+        "name": "Net cost"
+      },
+      "payback_progress": {
+        "name": "Payback progress"
+      },
+      "payback_date": {
+        "name": "Estimated payback date"
+      },
+      "payback_remaining": {
+        "name": "Time to payback"
+      },
+      "energy_cost_actual": {
+        "name": "Solar kWh price (actual)"
+      },
+      "energy_cost_lifetime": {
+        "name": "Solar kWh price (lifetime)"
+      },
+      "storage_cost": {
+        "name": "Storage cost"
+      },
+      "delivered_energy_cost": {
+        "name": "Full price of the delivered kWh"
+      },
+      "round_trip_efficiency": {
+        "name": "Round-trip efficiency"
+      },
+      "equivalent_cycles": {
+        "name": "Equivalent cycles"
+      },
+      "self_consumption_rate": {
+        "name": "Self-consumption rate"
+      },
+      "self_sufficiency_rate": {
+        "name": "Self-sufficiency rate"
+      },
+      "grid_price_now": {
+        "name": "Grid price now"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Solar payback is not loaded."
+    },
+    "unknown_investment": {
+      "message": "Unknown investment: {name}"
+    }
+  },
+  "services": {
+    "add_expense": {
+      "name": "Add an expense",
+      "description": "Adds a dated expense or replacement to an investment.",
+      "fields": {
+        "investment": {
+          "name": "Investment",
+          "description": "Name or identifier."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Date of the expense."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "Amount incl. VAT."
+        },
+        "label": {
+          "name": "Label",
+          "description": "Short description."
+        },
+        "planned": {
+          "name": "Planned",
+          "description": "Not done yet: enters the projection only."
+        },
+        "under_warranty": {
+          "name": "Under warranty",
+          "description": "Counted 0 €."
+        }
+      }
+    },
+    "rebuild_history": {
+      "name": "Recalculate the past",
+      "description": "Recalculates the gains hour by hour, from a date or from the start.",
+      "fields": {
+        "from_date": {
+          "name": "From",
+          "description": "Empty: from the start."
+        }
+      }
+    },
+    "export_report": {
+      "name": "Export a report",
+      "description": "Writes a monthly CSV summary (gains per investment) into the configuration folder."
+    }
+  }
+}

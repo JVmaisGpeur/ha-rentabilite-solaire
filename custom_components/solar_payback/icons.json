@@ -1,0 +1,28 @@
+{
+  "entity": {
+    "sensor": {
+      "savings_total": { "default": "mdi:cash-multiple" },
+      "savings_today": { "default": "mdi:cash" },
+      "savings_month": { "default": "mdi:calendar-month" },
+      "savings_year": { "default": "mdi:calendar" },
+      "net_cost": { "default": "mdi:cash-minus" },
+      "payback_progress": { "default": "mdi:progress-check" },
+      "payback_date": { "default": "mdi:calendar-check" },
+      "payback_remaining": { "default": "mdi:timer-sand" },
+      "energy_cost_actual": { "default": "mdi:solar-power" },
+      "energy_cost_lifetime": { "default": "mdi:solar-power-variant" },
+      "storage_cost": { "default": "mdi:battery-heart-variant" },
+      "delivered_energy_cost": { "default": "mdi:battery-arrow-down" },
+      "round_trip_efficiency": { "default": "mdi:sync" },
+      "equivalent_cycles": { "default": "mdi:battery-sync" },
+      "self_consumption_rate": { "default": "mdi:home-lightning-bolt" },
+      "self_sufficiency_rate": { "default": "mdi:home-battery" },
+      "grid_price_now": { "default": "mdi:transmission-tower" }
+    }
+  },
+  "services": {
+    "add_expense": { "service": "mdi:cash-plus" },
+    "rebuild_history": { "service": "mdi:history" },
+    "export_report": { "service": "mdi:file-delimited" }
+  }
+}

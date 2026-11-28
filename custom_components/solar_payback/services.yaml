@@ -1,0 +1,35 @@
+add_expense:
+  fields:
+    investment:
+      required: true
+      selector:
+        text:
+    date:
+      required: true
+      selector:
+        date:
+    amount:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: 1
+          mode: box
+    label:
+      selector:
+        text:
+    planned:
+      default: false
+      selector:
+        boolean:
+    under_warranty:
+      default: false
+      selector:
+        boolean:
+rebuild_history:
+  fields:
+    from_date:
+      selector:
+        date:
+export_report:

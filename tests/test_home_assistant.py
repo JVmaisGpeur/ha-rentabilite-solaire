@@ -1,0 +1,86 @@
+"""Chargement réel dans Home Assistant : assistant, capteurs, services.
+
+Ignoré si Home Assistant et pytest-homeassistant-custom-component ne sont pas installés
+(la CI publique ne lance que les tests des calculs).
+"""
+
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("pytest_homeassistant_custom_component")
+
+from homeassistant import config_entries  # noqa: E402
+from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.data_entry_flow import FlowResultType  # noqa: E402
+from homeassistant.setup import async_setup_component  # noqa: E402
+
+DOMAIN = "solar_payback"
+
+
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations):
+    yield
+
+
+async def _run_wizard(hass: HomeAssistant):
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert r["type"] is FlowResultType.FORM and r["step_id"] == "user"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"currency": "eur"})
+    assert r["step_id"] == "meters"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {
+        "solar_meter": "sensor.production", "import_meter": "sensor.soutirage", "export_meter": "sensor.injection"})
+    assert r["step_id"] == "prices"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"price_source": "grid", "resale_price": 0.04})
+    assert r["step_id"] == "grid"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {
+        "start": "2024-01-01", "kind": "hphc", "hp": 0.27, "hc": 0.20, "hc_ranges": "22:00-06:00"})
+    assert r["step_id"] == "solar", r.get("errors")
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {
+        "name": "Solaire", "start": "2024-04-01", "cost": 9000, "kwp": 6, "advanced": {"subsidies": 1200}})
+    assert r["type"] is FlowResultType.MENU and r["step_id"] == "batteries"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "battery"})
+    assert r["step_id"] == "battery"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {
+        "name": "Batterie", "start": "2025-06-01", "cost": 3500, "capacity_kwh": 12,
+        "charge_meter": ["sensor.charge"], "discharge_meter": ["sensor.decharge"], "advanced": {}})
+    assert r["type"] is FlowResultType.MENU
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "summary"})
+    assert r["step_id"] == "summary"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {})
+    assert r["type"] is FlowResultType.CREATE_ENTRY
+    return r["result"]
+
+
+async def test_assistant_et_chargement(hass: HomeAssistant, recorder_mock) -> None:
+    assert await async_setup_component(hass, "http", {})
+    entry = await _run_wizard(hass)
+    await hass.async_block_till_done()
+    assert entry.data["currency"] == "EUR"
+    invs = entry.options["investments"]
+    assert [i["kind"] for i in invs] == ["solar", "battery"]
+    assert invs[0]["subsidies"] == 1200 and invs[1]["charge_meter"] == ["sensor.charge"]
+    states = [s for s in hass.states.async_all("sensor") if s.entity_id.startswith("sensor.")]
+    keys = {s.entity_id for s in states}
+    assert any("installation" in k for k in keys), keys
+    assert hass.services.has_service(DOMAIN, "add_expense")
+    assert hass.services.has_service(DOMAIN, "rebuild_history")
+    assert hass.services.has_service(DOMAIN, "export_report")
+
+
+async def test_options_ajouter_une_depense(hass: HomeAssistant, recorder_mock) -> None:
+    assert await async_setup_component(hass, "http", {})
+    entry = await _run_wizard(hass)
+    await hass.async_block_till_done()
+    await hass.services.async_call(DOMAIN, "add_expense", {
+        "investment": "Solaire", "date": "2030-01-01", "amount": 250, "label": "Micro-onduleur", "under_warranty": True,
+    }, blocking=True)
+    await hass.async_block_till_done()
+    exp = hass.config_entries.async_get_entry(entry.entry_id).options["investments"][0]["expenses"]
+    assert exp[0]["amount"] == 250 and exp[0]["under_warranty"]
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    assert r["type"] is FlowResultType.MENU
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "advanced"})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "price_growth": 2, "discount": 0, "default_efficiency": 88, "notify_warranty": False})
+    assert r["type"] is FlowResultType.CREATE_ENTRY

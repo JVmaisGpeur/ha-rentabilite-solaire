@@ -1,0 +1,23 @@
+{
+  "domain": "solar_payback",
+  "name": "Rentabilité solaire",
+  "after_dependencies": [
+    "energy"
+  ],
+  "codeowners": [
+    "@JVmaisGpeur"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "recorder"
+  ],
+  "documentation": "https://github.com/JVmaisGpeur/ha-rentabilite-solaire",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/JVmaisGpeur/ha-rentabilite-solaire/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

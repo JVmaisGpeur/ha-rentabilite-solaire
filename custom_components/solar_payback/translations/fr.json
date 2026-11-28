@@ -1,0 +1,534 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rentabilité solaire",
+        "description": "Combien l'installation a rapporté, quand elle sera amortie, et combien coûte vraiment chaque kWh. En lecture seule : rien n'est piloté.",
+        "data": {
+          "currency": "Devise"
+        }
+      },
+      "meters": {
+        "title": "Compteurs",
+        "description": "Compteurs d'énergie cumulés, de n'importe quelle marque (kWh ou Wh). Ceux du tableau Énergie sont proposés.",
+        "data": {
+          "solar_meter": "Production solaire",
+          "import_meter": "Soutirage réseau",
+          "export_meter": "Injection réseau"
+        },
+        "data_description": {
+          "export_meter": "Obligatoire, même sans revente."
+        }
+      },
+      "prices": {
+        "title": "Prix",
+        "description": "Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été utilisé.",
+        "data": {
+          "price_source": "Source du prix d'achat",
+          "resale_price": "Prix de revente du surplus"
+        },
+        "data_description": {
+          "resale_price": "Utilisé si aucune autre source ne le donne. 0 sans contrat de revente."
+        }
+      },
+      "tariff": {
+        "title": "Tarifs électricité",
+        "data": {
+          "tariff_entry": "Contrat"
+        }
+      },
+      "price_entity": {
+        "title": "Entité prix",
+        "data": {
+          "price_entity": "Prix d'achat (€/kWh)",
+          "resale_entity": "Prix de revente (€/kWh)"
+        },
+        "data_description": {
+          "price_entity": "Son historique horaire est lu. Une correction faite après coup n'y est pas visible."
+        }
+      },
+      "grid": {
+        "title": "Grille de prix",
+        "description": "Prix en vigueur à partir de la date donnée. Ajoutez une grille datée à chaque changement de prix ou d'offre (Configurer).",
+        "data": {
+          "start": "En vigueur à partir du",
+          "kind": "Offre",
+          "price": "Prix Base",
+          "hp": "Prix heures pleines",
+          "hc": "Prix heures creuses",
+          "hc_ranges": "Heures creuses",
+          "resale": "Prix de revente"
+        },
+        "data_description": {
+          "hc_ranges": "Par exemple 22:00-06:00, ou 12:30-14:30, 23:30-07:30"
+        }
+      },
+      "solar": {
+        "title": "Installation solaire",
+        "description": "Votre premier investissement : les panneaux.",
+        "data": {
+          "name": "Nom",
+          "start": "Date de mise en service",
+          "cost": "Coût TTC (matériel + pose)",
+          "kwp": "Puissance crête",
+          "capacity_kwh": "Capacité utile",
+          "charge_meter": "Compteur(s) d'énergie de charge, côté prise",
+          "discharge_meter": "Compteur(s) d'énergie de décharge, côté prise",
+          "routed_meter": "Compteur d'énergie routée"
+        },
+        "data_description": {
+          "start": "Début du calcul de cet investissement.",
+          "kwp": "Facultatif ; sert à répartir un compteur de production commun entre plusieurs installations.",
+          "charge_meter": "Énergie prise à la maison pour charger. Pour Zendure : « Énergie prise au réseau » de chaque unité (additionnées).",
+          "discharge_meter": "Énergie rendue à la maison. Pour Zendure : « Énergie fournie à la maison » de chaque unité.",
+          "routed_meter": "Pour un routeur F1ATB : énergie routée totale."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "data": {
+              "subsidies": "Aides et primes",
+              "annual_fees": "Frais annuels (entretien, assurance, supervision)",
+              "lifetime_years": "Durée de vie",
+              "degradation": "Perte de rendement par an",
+              "expected_kwh_year": "Production annuelle attendue",
+              "solar_meter": "Compteur de production propre",
+              "cycles": "Cycles garantis",
+              "charge_grid_meter": "Énergie chargée depuis le réseau (Zendure 1.7.0)",
+              "charge_solar_meter": "Énergie chargée depuis le solaire (Zendure 1.7.0)",
+              "internal_meters": "Compteurs internes (côté cellules) seulement",
+              "ref_price": "Prix de référence de l'eau chaude",
+              "loan_amount": "Montant du crédit",
+              "loan_rate": "Taux du crédit",
+              "loan_years": "Durée du crédit",
+              "report_date": "Report d'avant Home Assistant : date",
+              "report_kwh": "Report : production cumulée à cette date",
+              "report_self_rate": "Report : taux d'autoconsommation estimé",
+              "report_gains": "Report : gains à cette date (à la place)"
+            },
+            "data_description": {
+              "lifetime_years": "Solaire 25 ans, batterie 10 ans par défaut. Pour une batterie, la vie s'arrête au premier atteint, années ou cycles.",
+              "expected_kwh_year": "Vide : mesurée sur les 12 derniers mois, sinon puissance crête × 1 000.",
+              "solar_meter": "Vide : le compteur de production commun, réparti au prorata des kWc (marqué « estimé »).",
+              "charge_grid_meter": "Sans eux, la charge compte comme solaire tant que la production de l'heure le permet (« estimé »).",
+              "internal_meters": "Ces compteurs oublient les pertes des convertisseurs : le rendement affiché est trop beau.",
+              "ref_price": "Vide : le prix des heures creuses du jour.",
+              "report_date": "Pour une installation mise en service avant Home Assistant : production lue sur l'application du fabricant, ou directement un montant. Marqué « estimé »."
+            }
+          }
+        }
+      },
+      "batteries": {
+        "title": "Batteries",
+        "description": "Avez-vous des batteries ?",
+        "menu_options": {
+          "battery": "Ajouter une batterie",
+          "summary": "Pas (ou plus) de batterie : terminer"
+        }
+      },
+      "battery": {
+        "title": "Batterie",
+        "description": "Une fiche par batterie, ou une pour un groupe.",
+        "data": {
+          "name": "Nom",
+          "start": "Date de mise en service",
+          "cost": "Coût TTC (matériel + pose)",
+          "kwp": "Puissance crête",
+          "capacity_kwh": "Capacité utile",
+          "charge_meter": "Compteur(s) d'énergie de charge, côté prise",
+          "discharge_meter": "Compteur(s) d'énergie de décharge, côté prise",
+          "routed_meter": "Compteur d'énergie routée"
+        },
+        "data_description": {
+          "start": "Début du calcul de cet investissement.",
+          "kwp": "Facultatif ; sert à répartir un compteur de production commun entre plusieurs installations.",
+          "charge_meter": "Énergie prise à la maison pour charger. Pour Zendure : « Énergie prise au réseau » de chaque unité (additionnées).",
+          "discharge_meter": "Énergie rendue à la maison. Pour Zendure : « Énergie fournie à la maison » de chaque unité.",
+          "routed_meter": "Pour un routeur F1ATB : énergie routée totale."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "data": {
+              "subsidies": "Aides et primes",
+              "annual_fees": "Frais annuels (entretien, assurance, supervision)",
+              "lifetime_years": "Durée de vie",
+              "degradation": "Perte de rendement par an",
+              "expected_kwh_year": "Production annuelle attendue",
+              "solar_meter": "Compteur de production propre",
+              "cycles": "Cycles garantis",
+              "charge_grid_meter": "Énergie chargée depuis le réseau (Zendure 1.7.0)",
+              "charge_solar_meter": "Énergie chargée depuis le solaire (Zendure 1.7.0)",
+              "internal_meters": "Compteurs internes (côté cellules) seulement",
+              "ref_price": "Prix de référence de l'eau chaude",
+              "loan_amount": "Montant du crédit",
+              "loan_rate": "Taux du crédit",
+              "loan_years": "Durée du crédit",
+              "report_date": "Report d'avant Home Assistant : date",
+              "report_kwh": "Report : production cumulée à cette date",
+              "report_self_rate": "Report : taux d'autoconsommation estimé",
+              "report_gains": "Report : gains à cette date (à la place)"
+            },
+            "data_description": {
+              "lifetime_years": "Solaire 25 ans, batterie 10 ans par défaut. Pour une batterie, la vie s'arrête au premier atteint, années ou cycles.",
+              "expected_kwh_year": "Vide : mesurée sur les 12 derniers mois, sinon puissance crête × 1 000.",
+              "solar_meter": "Vide : le compteur de production commun, réparti au prorata des kWc (marqué « estimé »).",
+              "charge_grid_meter": "Sans eux, la charge compte comme solaire tant que la production de l'heure le permet (« estimé »).",
+              "internal_meters": "Ces compteurs oublient les pertes des convertisseurs : le rendement affiché est trop beau.",
+              "ref_price": "Vide : le prix des heures creuses du jour.",
+              "report_date": "Pour une installation mise en service avant Home Assistant : production lue sur l'application du fabricant, ou directement un montant. Marqué « estimé »."
+            }
+          }
+        }
+      },
+      "summary": {
+        "title": "Résumé",
+        "description": "Investissements :\n{investments}\n\nLe passé est calculé en tâche de fond, heure par heure, à partir des statistiques longue durée de vos compteurs. Routeurs, extensions, dépenses et garanties s'ajoutent ensuite dans Configurer."
+      }
+    },
+    "error": {
+      "required": "Obligatoire",
+      "hphc_prices": "Saisissez les prix des heures pleines et creuses.",
+      "ranges": "Heures creuses non comprises (exemple : 22:00-06:00)."
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà configurée : utilisez Configurer."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Rentabilité solaire",
+        "menu_options": {
+          "add_investment": "Ajouter un investissement",
+          "edit_investment": "Modifier un investissement (date, coût…)",
+          "remove_investment": "Retirer un investissement",
+          "extension": "Ajouter une extension de batterie",
+          "expense": "Ajouter une dépense ou un remplacement",
+          "component": "Ajouter un composant et sa garantie",
+          "meters": "Compteurs",
+          "prices": "Prix",
+          "add_grid": "Ajouter une grille de prix datée",
+          "advanced": "Réglages avancés"
+        }
+      },
+      "add_investment": {
+        "title": "Ajouter un investissement",
+        "data": {
+          "kind": "Type"
+        }
+      },
+      "edit_investment": {
+        "title": "Modifier un investissement",
+        "data": {
+          "investment": "Investissement"
+        }
+      },
+      "remove_investment": {
+        "title": "Retirer un investissement",
+        "description": "Ses chiffres sortent du total.",
+        "data": {
+          "investment": "Investissement"
+        }
+      },
+      "investment": {
+        "title": "Investissement",
+        "data": {
+          "name": "Nom",
+          "start": "Date de mise en service",
+          "cost": "Coût TTC (matériel + pose)",
+          "kwp": "Puissance crête",
+          "capacity_kwh": "Capacité utile",
+          "charge_meter": "Compteur(s) d'énergie de charge, côté prise",
+          "discharge_meter": "Compteur(s) d'énergie de décharge, côté prise",
+          "routed_meter": "Compteur d'énergie routée"
+        },
+        "data_description": {
+          "start": "Début du calcul de cet investissement.",
+          "kwp": "Facultatif ; sert à répartir un compteur de production commun entre plusieurs installations.",
+          "charge_meter": "Énergie prise à la maison pour charger. Pour Zendure : « Énergie prise au réseau » de chaque unité (additionnées).",
+          "discharge_meter": "Énergie rendue à la maison. Pour Zendure : « Énergie fournie à la maison » de chaque unité.",
+          "routed_meter": "Pour un routeur F1ATB : énergie routée totale."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "data": {
+              "subsidies": "Aides et primes",
+              "annual_fees": "Frais annuels (entretien, assurance, supervision)",
+              "lifetime_years": "Durée de vie",
+              "degradation": "Perte de rendement par an",
+              "expected_kwh_year": "Production annuelle attendue",
+              "solar_meter": "Compteur de production propre",
+              "cycles": "Cycles garantis",
+              "charge_grid_meter": "Énergie chargée depuis le réseau (Zendure 1.7.0)",
+              "charge_solar_meter": "Énergie chargée depuis le solaire (Zendure 1.7.0)",
+              "internal_meters": "Compteurs internes (côté cellules) seulement",
+              "ref_price": "Prix de référence de l'eau chaude",
+              "loan_amount": "Montant du crédit",
+              "loan_rate": "Taux du crédit",
+              "loan_years": "Durée du crédit",
+              "report_date": "Report d'avant Home Assistant : date",
+              "report_kwh": "Report : production cumulée à cette date",
+              "report_self_rate": "Report : taux d'autoconsommation estimé",
+              "report_gains": "Report : gains à cette date (à la place)"
+            },
+            "data_description": {
+              "lifetime_years": "Solaire 25 ans, batterie 10 ans par défaut. Pour une batterie, la vie s'arrête au premier atteint, années ou cycles.",
+              "expected_kwh_year": "Vide : mesurée sur les 12 derniers mois, sinon puissance crête × 1 000.",
+              "solar_meter": "Vide : le compteur de production commun, réparti au prorata des kWc (marqué « estimé »).",
+              "charge_grid_meter": "Sans eux, la charge compte comme solaire tant que la production de l'heure le permet (« estimé »).",
+              "internal_meters": "Ces compteurs oublient les pertes des convertisseurs : le rendement affiché est trop beau.",
+              "ref_price": "Vide : le prix des heures creuses du jour.",
+              "report_date": "Pour une installation mise en service avant Home Assistant : production lue sur l'application du fabricant, ou directement un montant. Marqué « estimé »."
+            }
+          }
+        }
+      },
+      "extension": {
+        "title": "Extension de batterie",
+        "description": "Pack supplémentaire ou seconde unité ajoutée plus tard. Amortie à part, avec sa part des gains au prorata de sa capacité.",
+        "data": {
+          "investment": "Investissement",
+          "start": "Date d'ajout",
+          "cost": "Coût",
+          "capacity_kwh": "Capacité utile ajoutée",
+          "cycles": "Cycles garantis",
+          "lifetime_years": "Durée de vie",
+          "warranty_end": "Fin de garantie"
+        }
+      },
+      "expense": {
+        "title": "Dépense ou remplacement",
+        "description": "Un remplacement fait s'ajoute au coût à sa date (0 € sous garantie) ; un remplacement prévu entre dans la projection.",
+        "data": {
+          "investment": "Investissement",
+          "when": "Date",
+          "amount": "Montant",
+          "label": "Libellé",
+          "planned": "Prévu (pas encore fait)",
+          "enabled": "Compté dans la projection",
+          "under_warranty": "Sous garantie (0 €)"
+        }
+      },
+      "component": {
+        "title": "Composant",
+        "description": "Une notification est envoyée 3 mois avant la fin de la garantie.",
+        "data": {
+          "investment": "Investissement",
+          "name": "Composant (panneaux, onduleur, passerelle…)",
+          "warranty_end": "Fin de garantie"
+        }
+      },
+      "meters": {
+        "title": "Compteurs",
+        "description": "Compteurs d'énergie cumulés, de n'importe quelle marque (kWh ou Wh). Ceux du tableau Énergie sont proposés.",
+        "data": {
+          "solar_meter": "Production solaire",
+          "import_meter": "Soutirage réseau",
+          "export_meter": "Injection réseau"
+        },
+        "data_description": {
+          "export_meter": "Obligatoire, même sans revente."
+        }
+      },
+      "prices": {
+        "title": "Prix",
+        "description": "Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été utilisé.",
+        "data": {
+          "price_source": "Source du prix d'achat",
+          "resale_price": "Prix de revente du surplus"
+        },
+        "data_description": {
+          "resale_price": "Utilisé si aucune autre source ne le donne. 0 sans contrat de revente."
+        }
+      },
+      "tariff": {
+        "title": "Tarifs électricité",
+        "data": {
+          "tariff_entry": "Contrat"
+        }
+      },
+      "price_entity": {
+        "title": "Entité prix",
+        "data": {
+          "price_entity": "Prix d'achat (€/kWh)",
+          "resale_entity": "Prix de revente (€/kWh)"
+        },
+        "data_description": {
+          "price_entity": "Son historique horaire est lu. Une correction faite après coup n'y est pas visible."
+        }
+      },
+      "add_grid": {
+        "title": "Grille de prix",
+        "description": "Prix en vigueur à partir de la date donnée. Ajoutez une grille datée à chaque changement de prix ou d'offre (Configurer).",
+        "data": {
+          "start": "En vigueur à partir du",
+          "kind": "Offre",
+          "price": "Prix Base",
+          "hp": "Prix heures pleines",
+          "hc": "Prix heures creuses",
+          "hc_ranges": "Heures creuses",
+          "resale": "Prix de revente"
+        },
+        "data_description": {
+          "hc_ranges": "Par exemple 22:00-06:00, ou 12:30-14:30, 23:30-07:30"
+        }
+      },
+      "advanced": {
+        "title": "Réglages avancés",
+        "data": {
+          "price_growth": "Hausse annuelle du prix de l'électricité (projection)",
+          "discount": "Taux d'actualisation",
+          "default_efficiency": "Rendement des batteries tant que l'historique est court",
+          "notify_warranty": "Prévenir 3 mois avant une fin de garantie"
+        },
+        "data_description": {
+          "discount": "0 % : prix du kWh simple ; au-dessus : actualisé (LCOE)."
+        }
+      }
+    },
+    "error": {
+      "required": "Obligatoire",
+      "hphc_prices": "Saisissez les prix des heures pleines et creuses.",
+      "ranges": "Heures creuses non comprises (exemple : 22:00-06:00)."
+    }
+  },
+  "selector": {
+    "price_source": {
+      "options": {
+        "tarifs": "Intégration Tarifs électricité",
+        "entity": "Une entité prix",
+        "grid": "Une grille saisie ici"
+      }
+    },
+    "grid_kind": {
+      "options": {
+        "base": "Base",
+        "hphc": "Heures pleines / creuses"
+      }
+    },
+    "kind": {
+      "options": {
+        "solar": "Solaire",
+        "battery": "Batterie",
+        "router": "Routeur ECS",
+        "other": "Autre"
+      }
+    }
+  },
+  "device": {
+    "installation": {
+      "name": "Installation"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "savings_total": {
+        "name": "Gains totaux"
+      },
+      "savings_today": {
+        "name": "Gains du jour"
+      },
+      "savings_month": {
+        "name": "Gains du mois"
+      },
+      "savings_year": {
+        "name": "Gains de l'année"
+      },
+      "net_cost": {
+        "name": "Coût net"
+      },
+      "payback_progress": {
+        "name": "Taux d'amortissement"
+      },
+      "payback_date": {
+        "name": "Date d'amortissement estimée"
+      },
+      "payback_remaining": {
+        "name": "Temps restant avant amortissement"
+      },
+      "energy_cost_actual": {
+        "name": "Prix du kWh solaire (réel)"
+      },
+      "energy_cost_lifetime": {
+        "name": "Prix du kWh solaire (prévu)"
+      },
+      "storage_cost": {
+        "name": "Coût de stockage"
+      },
+      "delivered_energy_cost": {
+        "name": "Prix complet du kWh restitué"
+      },
+      "round_trip_efficiency": {
+        "name": "Rendement aller-retour"
+      },
+      "equivalent_cycles": {
+        "name": "Cycles équivalents"
+      },
+      "self_consumption_rate": {
+        "name": "Taux d'autoconsommation"
+      },
+      "self_sufficiency_rate": {
+        "name": "Taux d'autoproduction"
+      },
+      "grid_price_now": {
+        "name": "Prix d'achat en ce moment"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "La Rentabilité solaire n'est pas chargée."
+    },
+    "unknown_investment": {
+      "message": "Investissement inconnu : {name}"
+    }
+  },
+  "services": {
+    "add_expense": {
+      "name": "Ajouter une dépense",
+      "description": "Ajoute une dépense ou un remplacement daté à un investissement.",
+      "fields": {
+        "investment": {
+          "name": "Investissement",
+          "description": "Nom ou identifiant."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Date de la dépense."
+        },
+        "amount": {
+          "name": "Montant",
+          "description": "Montant TTC."
+        },
+        "label": {
+          "name": "Libellé",
+          "description": "Courte description."
+        },
+        "planned": {
+          "name": "Prévu",
+          "description": "Pas encore fait : entre seulement dans la projection."
+        },
+        "under_warranty": {
+          "name": "Sous garantie",
+          "description": "Compté 0 €."
+        }
+      }
+    },
+    "rebuild_history": {
+      "name": "Recalculer le passé",
+      "description": "Recalcule les gains heure par heure, depuis une date ou depuis le début.",
+      "fields": {
+        "from_date": {
+          "name": "Depuis",
+          "description": "Vide : depuis le début."
+        }
+      }
+    },
+    "export_report": {
+      "name": "Exporter un récapitulatif",
+      "description": "Écrit un récapitulatif CSV par mois (gains par investissement) dans le dossier de configuration."
+    }
+  }
+}
