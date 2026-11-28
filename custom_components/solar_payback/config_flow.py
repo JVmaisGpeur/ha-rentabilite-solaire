@@ -54,7 +54,7 @@ BOOL = selector.BooleanSelector()
 ADV = "advanced"
 
 
-def _num(lo: float, hi: float, step: float, unit: str | None = None) -> selector.NumberSelector:
+def _num(lo: float, hi: float, step: float | str, unit: str | None = None) -> selector.NumberSelector:
     return selector.NumberSelector(selector.NumberSelectorConfig(
         min=lo, max=hi, step=step, unit_of_measurement=unit, mode=selector.NumberSelectorMode.BOX))
 
@@ -99,7 +99,7 @@ def prices_schema(cur: dict, has_tariffs: bool) -> vol.Schema:
     sources = (["tarifs"] if has_tariffs else []) + ["entity", "grid"]
     return vol.Schema({
         vol.Required(CONF_PRICE_SOURCE, default=cur.get(CONF_PRICE_SOURCE) or sources[0]): _choice(sources, "price_source"),
-        vol.Required(CONF_RESALE_PRICE, default=cur.get(CONF_RESALE_PRICE, 0.0)): _num(0, 2, 0.0001, "€/kWh"),
+        vol.Required(CONF_RESALE_PRICE, default=cur.get(CONF_RESALE_PRICE, 0.0)): _num(0, 2, "any", "€/kWh"),
     })
 
 
@@ -120,11 +120,11 @@ def grid_schema(cur: dict) -> vol.Schema:
     return vol.Schema({
         vol.Required("start", default=cur.get("start") or "2000-01-01"): DATE,
         vol.Required("kind", default=cur.get("kind") or "hphc"): _choice(GRID_KINDS, "grid_kind"),
-        _opt("price", cur): _num(0, 5, 0.0001, "€/kWh"),
-        _opt("hp", cur): _num(0, 5, 0.0001, "€/kWh"),
-        _opt("hc", cur): _num(0, 5, 0.0001, "€/kWh"),
+        _opt("price", cur): _num(0, 5, "any", "€/kWh"),
+        _opt("hp", cur): _num(0, 5, "any", "€/kWh"),
+        _opt("hc", cur): _num(0, 5, "any", "€/kWh"),
         _opt("hc_ranges", cur, "22:00-06:00"): TEXT,
-        _opt("resale", cur): _num(0, 2, 0.0001, "€/kWh"),
+        _opt("resale", cur): _num(0, 2, "any", "€/kWh"),
     })
 
 
@@ -155,7 +155,7 @@ def investment_schema(kind: str, cur: dict, suggested: dict[str, list[str]] | No
         adv[vol.Optional("internal_meters", default=cur.get("internal_meters", False))] = BOOL
     elif kind == ROUTER:
         fields[_req("routed_meter", cur, (suggested.get("router") or [None])[0])] = ENERGY
-        adv[_opt("ref_price", cur)] = _num(0, 5, 0.0001, "€/kWh")
+        adv[_opt("ref_price", cur)] = _num(0, 5, "any", "€/kWh")
     adv.update({
         _opt("loan_amount", cur): _num(0, 1_000_000, 1, "€"),
         _opt("loan_rate", cur): _num(0, 30, 0.01, "%"),
