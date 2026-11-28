@@ -35,4 +35,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pytest-homeassistant-custom-component
-      - run: pytest -q -o asyncio_mode=auto -o pythonpath=. tests/test_home_assistant.py
+      - run: python -c "import custom_components, sys; print(list(custom_components.__path__)); print(sys.path[:3])"
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+      - run: pytest -q -o asyncio_mode=auto tests/test_home_assistant.py
+        env:
+          PYTHONPATH: ${{ github.workspace }}
