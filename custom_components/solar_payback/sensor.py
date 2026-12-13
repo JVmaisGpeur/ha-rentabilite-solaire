@@ -184,7 +184,7 @@ class PaybackSensor(SensorEntity):
         if key == "energy_cost_actual":
             attrs["production_total"] = d.get("production_total")
         if key == "storage_cost":
-            # lu par le Chef d'orchestre (≥ 1.4.0) pour pondérer plusieurs batteries
+            # lu par SEE (≥ 1.4.0) pour pondérer plusieurs batteries
             attrs.update(usable_capacity=d.get("capacity_kwh"), equivalent_cycles=d.get("equivalent_cycles"))
         if key == "round_trip_efficiency":
             attrs.update(measured=d.get("efficiency_measured"), overestimated=d.get("efficiency_overestimated"),

@@ -25,7 +25,7 @@ The wizard has five screens: currency, meters (Energy dashboard meters suggested
 | Battery | delivered energy × purchase price − grid charge × purchase price − solar charge × resale price |
 | Hot water router | routed energy × (hot water reference price − resale price) |
 
-Payback: net cost = cost − subsidies + loan interest + expenses + annual fees. Date: last 12 months' savings extended year by year with the price rise and output loss; "provisional" during the first year. Storage cost: battery cost ÷ kWh it will deliver over its life (read by the Energy conductor as wear).
+Payback: net cost = cost − subsidies + loan interest + expenses + annual fees. Date: last 12 months' savings extended year by year with the price rise and output loss; "provisional" during the first year. Storage cost: battery cost ÷ kWh it will deliver over its life (read by SEE as wear).
 
 ## Card
 

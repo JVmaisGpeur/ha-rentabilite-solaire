@@ -38,7 +38,7 @@ Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été u
 | Batterie | énergie rendue × prix d'achat − charge réseau × prix d'achat − charge solaire × prix de revente |
 | Routeur ECS | énergie routée × (prix de référence de l'eau chaude − prix de revente) ; prix des heures creuses du jour par défaut |
 
-- **Batteries** : compteurs côté prise, pertes comprises. Le gain peut être négatif. C'est la même définition que les « Économies du mois » du Chef d'orchestre.
+- **Batteries** : compteurs côté prise, pertes comprises. Le gain peut être négatif. C'est la même définition que les « Économies du mois » de SEE.
 - **Partage solaire / batterie** : 10 kWh stockés, 9 kWh rendus à 0,25 € = 2,25 € ; avec revente à 0,10 € : 1,00 € au solaire, 1,25 € à la batterie ; sans contrat : 0 € et 2,25 €.
 - **Amortissement** : coût net = coût TTC − aides + intérêts du crédit + dépenses et remplacements + frais annuels cumulés. Taux = gains ÷ coût net. Date estimée : gains des 12 derniers mois prolongés année par année avec la hausse des prix et la perte de rendement ; « provisoire » la première année.
 - **Prix du kWh solaire** : prévu = coût sur toute la vie ÷ production attendue de toute la vie ; réel = part du coût déjà consommée ÷ production mesurée. Exemple : 6 000 €, 4 000 kWh/an, 25 ans, −0,5 %/an → 0,064 €/kWh.
