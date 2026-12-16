@@ -53,5 +53,15 @@ def test_card_help():
     assert main() == 0
 
 
+def test_une_seule_bulle_et_libelle():
+    """Charte : une seule bulle ouverte, fermée par un second appui ou ailleurs, libellé lu à voix haute (v1.0.3)."""
+    js = CARD.read_text(encoding="utf-8")
+    assert 'aria-label="${spEsc(t.info)}"' in js and "aria-expanded" in js
+    assert 'info: "Explication"' in js and 'info: "Explanation"' in js
+    assert "this._setOpen(this._open === k ? null : k)" in js
+    assert "new Set()" not in js  # plus de bulles multiples
+    assert 'closest?.(".ib, .help")' in js
+
+
 if __name__ == "__main__":
     sys.exit(main())

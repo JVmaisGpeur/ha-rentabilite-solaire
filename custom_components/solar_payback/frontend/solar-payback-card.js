@@ -9,7 +9,7 @@
  *   show_monthly: false      # bilan mensuel
  *   show_energy: false       # autoconsommation et autoproduction
  */
-const SP_VERSION = "1.0.2";
+const SP_VERSION = "1.0.3";
 const SP_DOMAIN = "solar_payback";
 const HELP_KEYS = ["summary", "curve", "investments", "batteries", "monthly", "energy", "estimated"];
 const BLOCKS = ["show_curve", "show_investments", "show_batteries", "show_monthly", "show_energy"];
@@ -33,12 +33,13 @@ const SP_I18N = {
     kinds: { solar: "Solaire", battery: "Batterie", router: "Routeur ECS", other: "Autre", extension: "Extension" },
     ed: { name: "Titre", show_curve: "Courbe d'amortissement", show_investments: "Par investissement", show_batteries: "Batteries",
           show_monthly: "Bilan mensuel", show_energy: "Énergie" },
+    info: "Explication",
     help: {
-      summary: "Les gains comptent l'électricité que l'installation vous a évité d'acheter, au prix de chaque heure, plus le surplus revendu. Les prix viennent de Tarifs électricité, d'une entité prix ou de votre grille. La date d'amortissement prolonge les gains des 12 derniers mois avec la hausse des prix réglée ; elle reste « provisoire » la première année, faute d'une année complète.",
+      summary: "Les gains comptent l'électricité que l'installation vous a évité d'acheter, au prix de chaque heure, plus le surplus revendu. Les prix viennent d'une intégration de tarifs, d'une entité prix ou de votre grille. La date d'amortissement prolonge les gains des 12 derniers mois avec la hausse des prix réglée ; elle reste « provisoire » la première année, faute d'une année complète.",
       curve: "En plein : les gains cumulés. En escalier : ce que vous avez investi, avec un palier à chaque achat ou remplacement. En pointillé : la projection, qui suppose la hausse des prix réglée et la perte de rendement des panneaux. L'amortissement est atteint quand les gains croisent l'escalier.",
       investments: "Chaque investissement est amorti séparément, à partir de sa date. Ajouter une batterie peut reculer la date globale : son coût arrive d'un coup, ses gains viennent au fil des ans. Touchez une ligne pour corriger sa date ou son coût dans Configurer.",
-      batteries: "Rendement mesuré côté prise : ce qui ressort vers la maison pour ce qui est entré. Coût de stockage : l'usure par kWh restitué, lue par SEE. Un gain négatif veut dire que stocker rapporte moins que revendre, ou que les recharges en heures creuses coûtent trop.",
-      monthly: "Les gains de chaque mois, par investissement. Quand un prix passé est corrigé (dans Tarifs ou dans votre grille), les mois touchés sont recalculés.",
+      batteries: "Rendement mesuré côté prise : ce qui ressort vers la maison pour ce qui est entré. Coût de stockage : l'usure par kWh restitué, qu'un pilote d'énergie peut lire. Un gain négatif veut dire que stocker rapporte moins que revendre, ou que les recharges en heures creuses coûtent trop.",
+      monthly: "Les gains de chaque mois, par investissement. Quand un prix passé est corrigé (dans l'intégration de tarifs ou dans votre grille), les mois touchés sont recalculés.",
       energy: "Autoconsommation : la part de la production utilisée sur place. Autoproduction : la part de votre consommation couverte par le solaire et les batteries. Sur les 12 derniers mois.",
       estimated: "« Estimé » : une partie du chiffre vient d'une hypothèse. Report d'avant Home Assistant, part solaire de la charge sans les capteurs de provenance, production répartie au prorata des kWc, prix manquant remplacé par le plus proche connu, ou part d'une extension de batterie.",
     },
@@ -60,12 +61,13 @@ const SP_I18N = {
     kinds: { solar: "Solar", battery: "Battery", router: "Hot water router", other: "Other", extension: "Extension" },
     ed: { name: "Title", show_curve: "Payback curve", show_investments: "By investment", show_batteries: "Batteries",
           show_monthly: "Monthly results", show_energy: "Energy" },
+    info: "Explanation",
     help: {
-      summary: "Savings count the electricity the installation spared you from buying, at each hour's price, plus the surplus sold. Prices come from Electricity tariffs, a price entity or your grid. The payback date extends the last 12 months' savings with the price rise set; it stays \"provisional\" during the first year, for lack of a full year.",
+      summary: "Savings count the electricity the installation spared you from buying, at each hour's price, plus the surplus sold. Prices come from a tariff integration, a price entity or your grid. The payback date extends the last 12 months' savings with the price rise set; it stays \"provisional\" during the first year, for lack of a full year.",
       curve: "Solid: cumulative savings. Steps: what you invested, with a step at each purchase or replacement. Dotted: the projection, assuming the price rise set and the panels' output loss. Payback is reached when the savings cross the steps.",
       investments: "Each investment is paid back separately, from its own date. Adding a battery can push the overall date back: its cost comes at once, its savings over the years. Tap a line to correct its date or cost in Configure.",
-      batteries: "Efficiency measured at the plug: what comes out to the house for what went in. Storage cost: the wear per delivered kWh, read by SEE. A negative gain means storing earns less than selling, or that off-peak recharges cost too much.",
-      monthly: "Each month's savings, by investment. When a past price is corrected (in Electricity tariffs or in your grid), the months concerned are recalculated.",
+      batteries: "Efficiency measured at the plug: what comes out to the house for what went in. Storage cost: the wear per delivered kWh, which an energy controller can read. A negative gain means storing earns less than selling, or that off-peak recharges cost too much.",
+      monthly: "Each month's savings, by investment. When a past price is corrected (in the tariff integration or in your grid), the months concerned are recalculated.",
       energy: "Self-consumption: the share of the production used on site. Self-sufficiency: the share of your consumption covered by solar and the batteries. Over the last 12 months.",
       estimated: "\"Estimated\": part of the figure comes from an assumption. Figures carried over from before Home Assistant, solar share of the charge without the provenance sensors, production shared by peak power, a missing price replaced by the nearest known one, or a battery extension's share.",
     },
@@ -162,8 +164,8 @@ class SolarPaybackCard extends HTMLElement {
     this._sum = st.attributes.summary || {};
     const t = this._t;
     const c = this._config;
-    const ib = (k) => `<button class="ib" data-help="${k}" title="i">i</button>`;
-    const hp = (k) => `<div class="help ${this._open?.has(k) ? "show" : ""}" data-for="${k}">${spEsc(t.help[k])}</div>`;
+    const ib = (k) => `<button class="ib" data-help="${k}" title="${spEsc(t.info)}" aria-label="${spEsc(t.info)}" aria-expanded="${this._open === k}">i</button>`;
+    const hp = (k) => `<div class="help ${this._open === k ? "show" : ""}" data-for="${k}" role="note">${spEsc(t.help[k])}</div>`;
     const html = `
       <style>${SP_STYLE}</style>
       <ha-card>
@@ -353,15 +355,29 @@ class SolarPaybackCard extends HTMLElement {
       ${line ? `<div class="muted small">${spEsc(line)}</div>` : ""}</div>`;
   }
 
+  _setOpen(k) {
+    this._open = k;
+    const root = this.shadowRoot;
+    root.querySelectorAll(".help").forEach((h) => h.classList.toggle("show", h.dataset.for === k));
+    root.querySelectorAll(".ib").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.help === k)));
+  }
+
   _wire() {
     const root = this.shadowRoot;
     root.querySelectorAll(".ib").forEach((b) => b.addEventListener("click", (ev) => {
       ev.stopPropagation();
       const k = b.dataset.help;
-      this._open = this._open || new Set();
-      if (this._open.has(k)) this._open.delete(k); else this._open.add(k);
-      root.querySelectorAll(`.help[data-for="${k}"]`).forEach((h) => h.classList.toggle("show", this._open.has(k)));
+      // une seule bulle ouverte à la fois ; un second appui la ferme
+      this._setOpen(this._open === k ? null : k);
     }));
+    if (!this._outsideBound) {
+      this._outsideBound = true;
+      // un appui ailleurs dans la carte ferme la bulle
+      root.addEventListener("click", (ev) => {
+        if (!this._open || ev.target.closest?.(".ib, .help")) return;
+        this._setOpen(null);
+      });
+    }
     root.querySelectorAll("[data-more]").forEach((el) => el.addEventListener("click", () => {
       const entityId = this._ents.byKey[el.dataset.more];
       if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 – 16/12/2026
+
+- **Boutons « i »** : une seule bulle ouverte à la fois ; un second appui ou un appui ailleurs dans la carte la ferme ; chaque bouton a un libellé lu par les lecteurs d'écran.
+- **Textes neutres** : la carte et le README ne nomment plus d'autre intégration ; ils parlent d'« une intégration de tarifs », « une intégration de batteries » ou « un pilote d'énergie ». Aucun changement de calcul.
+
 ## 1.0.2 – 13/12/2026
 
 - « Chef d'orchestre énergie » s'appelle maintenant **SEE – Superviseur d'énergie électrique** : textes de la carte et du README mis à jour. Aucun changement de calcul.

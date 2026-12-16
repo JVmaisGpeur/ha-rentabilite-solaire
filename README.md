@@ -11,12 +11,12 @@ Combien votre installation solaire et vos batteries vous ont rapporté, quand el
 
 ## L'écosystème
 
-Autonome, elle profite des autres intégrations quand elles sont là :
+Autonome, elle se sert aussi de ce que d'autres intégrations publient quand elles sont là :
 
-- [ha-tarifs-electricite](https://github.com/JVmaisGpeur/ha-tarifs-electricite) ≥ 1.2.0 : prix d'achat et de revente de chaque heure passée (service `prix_passes`), corrections de prix suivies automatiquement ;
-- [ha-zendure-solarflow-local](https://github.com/JVmaisGpeur/ha-zendure-solarflow-local) : compteurs côté prise, et en 1.7.0 la part réseau / solaire de la charge ;
-- [ha-routeur-f1atb](https://github.com/JVmaisGpeur/ha-routeur-f1atb) : énergie routée vers le ballon ;
-- [ha-chef-orchestre-energie](https://github.com/JVmaisGpeur/ha-chef-orchestre-energie) ≥ 1.4.0 : lit le coût de stockage publié ici comme usure de la batterie.
+- une intégration de tarifs qui fournit le service `prix_passes` : prix d'achat et de revente de chaque heure passée, corrections de prix suivies automatiquement ;
+- une intégration de batteries qui publie des compteurs côté prise et la part réseau / solaire de la charge ;
+- une intégration de routeur d'eau chaude qui publie l'énergie routée vers le ballon ;
+- dans l'autre sens, un pilote d'énergie peut lire le coût de stockage publié ici comme usure de la batterie.
 
 ## Installation
 
@@ -24,7 +24,7 @@ Autonome, elle profite des autres intégrations quand elles sont là :
 2. Installez « Rentabilité solaire », redémarrez Home Assistant.
 3. Paramètres → Appareils et services → Ajouter une intégration → « Rentabilité solaire ».
 
-L'assistant compte cinq écrans : devise ; compteurs (ceux du tableau Énergie sont proposés) ; prix (Tarifs électricité proposée d'office, sinon une entité prix ou une grille) ; le solaire ; vos batteries (compteurs Zendure proposés). Le passé est ensuite calculé en tâche de fond : la carte montre une barre de progression.
+L'assistant compte cinq écrans : devise ; compteurs (ceux du tableau Énergie sont proposés) ; prix (une intégration de tarifs proposée d'office si elle est installée, sinon une entité prix ou une grille) ; le solaire ; vos batteries (compteurs côté prise proposés quand une intégration de batteries les publie). Le passé est ensuite calculé en tâche de fond : la carte montre une barre de progression.
 
 Tout le reste se fait dans **Configurer** : ajouter, modifier ou retirer un investissement (solaire, batterie, routeur ECS, autre), une extension de batterie, une dépense ou un remplacement, un composant et sa garantie, les compteurs, une nouvelle grille de prix datée, les réglages avancés (hausse des prix 3 %/an, taux d'actualisation, rendement des batteries tant que l'historique est court).
 
@@ -38,7 +38,7 @@ Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été u
 | Batterie | énergie rendue × prix d'achat − charge réseau × prix d'achat − charge solaire × prix de revente |
 | Routeur ECS | énergie routée × (prix de référence de l'eau chaude − prix de revente) ; prix des heures creuses du jour par défaut |
 
-- **Batteries** : compteurs côté prise, pertes comprises. Le gain peut être négatif. C'est la même définition que les « Économies du mois » de SEE.
+- **Batteries** : compteurs côté prise, pertes comprises. Le gain peut être négatif. C'est la définition habituelle des économies d'une batterie : ce qu'elle a évité d'acheter, moins ce que ses recharges ont coûté.
 - **Partage solaire / batterie** : 10 kWh stockés, 9 kWh rendus à 0,25 € = 2,25 € ; avec revente à 0,10 € : 1,00 € au solaire, 1,25 € à la batterie ; sans contrat : 0 € et 2,25 €.
 - **Amortissement** : coût net = coût TTC − aides + intérêts du crédit + dépenses et remplacements + frais annuels cumulés. Taux = gains ÷ coût net. Date estimée : gains des 12 derniers mois prolongés année par année avec la hausse des prix et la perte de rendement ; « provisoire » la première année.
 - **Prix du kWh solaire** : prévu = coût sur toute la vie ÷ production attendue de toute la vie ; réel = part du coût déjà consommée ÷ production mesurée. Exemple : 6 000 €, 4 000 kWh/an, 25 ans, −0,5 %/an → 0,064 €/kWh.
@@ -48,7 +48,7 @@ Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été u
 
 ### Prix et corrections
 
-- **Avec Tarifs électricité** : chaque heure garde le prix et l'offre en vigueur à ce moment. Si une grille est corrigée avec une date passée, Tarifs le signale et seule la période touchée est recalculée.
+- **Avec une intégration de tarifs** (service `prix_passes`) : chaque heure garde le prix et l'offre en vigueur à ce moment. Si une grille est corrigée avec une date passée, l'intégration de tarifs le signale et seule la période touchée est recalculée.
 - **Avec une entité prix** : ses moyennes horaires enregistrées ; une correction passée n'y est pas visible.
 - **Avec une grille saisie** : Base ou heures pleines / creuses avec leurs plages, datée ; ajoutez une grille à chaque changement.
 
