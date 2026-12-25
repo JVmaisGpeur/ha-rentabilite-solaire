@@ -27,7 +27,7 @@ from .const import (
     SERVICE_EXPORT,
     SERVICE_REBUILD,
 )
-from .manager import PaybackManager
+from .manager import PaybackManager, async_clean_up
 
 _LOGGER = logging.getLogger(__name__)
 FRONTEND = Path(__file__).parent / "frontend"
@@ -75,6 +75,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if ok:
         await entry.runtime_data.async_unload()
     return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await async_clean_up(hass, entry.entry_id)
 
 
 def _manager(hass: HomeAssistant) -> PaybackManager:

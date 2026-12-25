@@ -47,6 +47,24 @@ _LOGGER = logging.getLogger(__name__)
 REBUILD_CHUNK_DAYS = 60
 
 
+def _store(hass: HomeAssistant, entry_id: str) -> Store:
+    return Store(hass, STORE_VERSION, f"{DOMAIN}.{entry_id}")
+
+
+def _notification_id(entry_id: str, key: str) -> str:
+    return f"{DOMAIN}_{entry_id}_{key}"
+
+
+async def async_clean_up(hass: HomeAssistant, entry_id: str) -> None:
+    """Intégration supprimée : son historique calculé et ses rappels de garantie partent aussi (v1.0.4)."""
+    from homeassistant.components import persistent_notification
+
+    store = _store(hass, entry_id)
+    for key in (await store.async_load() or {}).get("notified", []):
+        persistent_notification.async_dismiss(hass, _notification_id(entry_id, key))
+    await store.async_remove()
+
+
 class PaybackManager:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -59,7 +77,7 @@ class PaybackManager:
             default_efficiency=float(self.cfg[CONF_DEFAULT_EFFICIENCY]) / 100,
         )
         self.grids = parse_grids(self.cfg.get(CONF_GRIDS))
-        self._store: Store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
+        self._store: Store = _store(hass, entry.entry_id)
         self.days: dict[str, dict[str, dict[str, float]]] = {}
         self.estimated: dict[str, set[str]] = {}
         self.last_full_day: str | None = None
@@ -298,7 +316,7 @@ class PaybackManager:
                     self.hass,
                     _warranty_text(self.hass, i.name, name, end),
                     title=_warranty_title(self.hass),
-                    notification_id=f"{DOMAIN}_{abs(hash(key))}",
+                    notification_id=_notification_id(self.entry.entry_id, key),
                 )
         self._save()
 

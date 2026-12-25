@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 – 25/12/2026
+
+- **Nettoyage à la suppression** : l'historique calculé et les rappels de garantie sont effacés avec les entités. Une mise à jour ou un redémarrage garde tout ; vos compteurs ne sont pas touchés. Aucun changement de calcul.
+
 ## 1.0.3 – 16/12/2026
 
 - **Boutons « i »** : une seule bulle ouverte à la fois ; un second appui ou un appui ailleurs dans la carte la ferme ; chaque bouton a un libellé lu par les lecteurs d'écran.

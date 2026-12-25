@@ -17,6 +17,8 @@ How much your solar installation and batteries have earned you, when they will p
 
 The wizard has five screens: currency, meters (Energy dashboard meters suggested), prices (Electricity tariffs integration, a price entity or a grid), solar, batteries. Everything else is in **Configure**.
 
+**Removal**: when you delete the integration from Home Assistant, its entities, computed history and warranty reminders are erased too. Your meters and their history are not touched. Then remove the card from your dashboards.
+
 ## How it counts
 
 | Investment | Hourly gain |

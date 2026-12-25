@@ -28,6 +28,8 @@ L'assistant compte cinq écrans : devise ; compteurs (ceux du tableau Énergie s
 
 Tout le reste se fait dans **Configurer** : ajouter, modifier ou retirer un investissement (solaire, batterie, routeur ECS, autre), une extension de batterie, une dépense ou un remplacement, un composant et sa garantie, les compteurs, une nouvelle grille de prix datée, les réglages avancés (hausse des prix 3 %/an, taux d'actualisation, rendement des batteries tant que l'historique est court).
 
+**Suppression** : quand vous supprimez l'intégration de Home Assistant, ses entités, son historique calculé et ses rappels de garantie sont effacés aussi. Vos compteurs et leur historique ne sont pas touchés. Retirez ensuite la carte de vos tableaux de bord.
+
 ## Comment elle compte
 
 Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été utilisé (prix moyen de l'heure, pondéré par le temps), et chacun reçoit sa part, sans double comptage :

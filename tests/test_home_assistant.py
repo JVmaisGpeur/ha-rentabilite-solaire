@@ -95,3 +95,34 @@ async def test_options_ajouter_une_depense(recorder_mock, hass: HomeAssistant) -
     r = await hass.config_entries.options.async_configure(r["flow_id"], {
         "price_growth": 2, "discount": 0, "default_efficiency": 88, "notify_warranty": False})
     assert r["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_suppression_sans_reste(recorder_mock, hass: HomeAssistant, hass_storage) -> None:
+    """v1.0.4 : l'historique calculé et les rappels de garantie partent avec l'intégration."""
+    from datetime import timedelta
+
+    from homeassistant.components import persistent_notification
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    from custom_components.solar_payback.manager import _notification_id
+
+    assert await async_setup_component(hass, "http", {})
+    entry = await _run_wizard(hass)
+    await hass.async_block_till_done()
+    mgr = entry.runtime_data
+    rappel = _notification_id(entry.entry_id, "test:garantie")
+    mgr.notified.append("test:garantie")
+    persistent_notification.async_create(hass, "Garantie", notification_id=rappel)
+    persistent_notification.async_create(hass, "Autre", notification_id="autre")
+    mgr._save()  # écriture en attente au moment de la suppression
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=5))
+    await hass.async_block_till_done()
+    assert f"{DOMAIN}.{entry.entry_id}" not in hass_storage
+    restantes = persistent_notification._async_get_or_create_notifications(hass)
+    assert rappel not in restantes and "autre" in restantes
+    assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
