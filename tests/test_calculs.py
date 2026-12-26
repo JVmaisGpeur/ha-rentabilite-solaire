@@ -205,3 +205,41 @@ def test_batterie_au_dela_de_sa_duree_de_vie():
     sc_avant = F.storage_cost(b, date(2025, 1, 1), 0.9, {"b1": 2250})
     sc_apres = F.storage_cost(b, date(2030, 1, 1), 0.9, {"b1": 3500})
     assert sc_apres < sc_avant
+
+
+def test_usure_independante_de_l_usage():
+    """v1.0.5 : peu de cycles font monter le coût de stockage, jamais l'usure d'un kWh de plus."""
+    b = _bat(capacity_kwh=5, cycles=6000, lifetime_years=10, start="2026-01-01")
+    attendu = b.cost / (5 * 6000 * 0.9)
+    for jour, faits in ((date(2026, 1, 10), 1), (date(2026, 1, 30), 3), (date(2026, 2, 1), 3), (date(2027, 1, 1), 250)):
+        assert abs(F.cycle_wear(b, jour, 0.9, {"b1": faits}) - attendu) < 1e-9
+    # le bond du 31e jour : dix fois plus, sans que la batterie ait changé
+    assert F.storage_cost(b, date(2026, 2, 1), 0.9, {"b1": 3}) > 10 * F.storage_cost(b, date(2026, 1, 30), 0.9, {"b1": 3})
+
+
+def test_usure_extensions_frais_et_cas_limites():
+    base = {"id": "b1", "kind": "battery", "name": "Batterie", "start": "2026-01-01", "cost": 1000, "capacity_kwh": 2.4,
+            "extensions": [{"id": "x1", "start": "2027-01-01", "cost": 800, "capacity_kwh": 2.4}]}
+    b = M.parse_investment(base)
+    seule, module = 1000 / (2.4 * 6000 * 0.9), 800 / (2.4 * 6000 * 0.9)
+    assert abs(F.cycle_wear(b, date(2026, 6, 1), 0.9, {}) - seule) < 1e-9
+    assert abs(F.cycle_wear(b, date(2027, 6, 1), 0.9, {}) - (seule + module) / 2) < 1e-9
+    # frais annuels : dus avec ou sans cycle ; aides déduites
+    frais = M.parse_investment({**base, "extensions": [], "annual_fees": 50, "subsidies": 100})
+    assert abs(F.cycle_wear(frais, date(2026, 6, 1), 0.9, {}) - 900 / (2.4 * 6000 * 0.9)) < 1e-9
+    # cycles garantis dépassés : répartis sur les cycles vraiment faits
+    assert abs(F.cycle_wear(b, date(2026, 6, 1), 0.9, {"b1": 8000}) - 1000 / (2.4 * 8000 * 0.9)) < 1e-9
+    # pas encore en service, ou capacité inconnue
+    assert F.cycle_wear(b, date(2025, 1, 1), 0.9, {}) is None
+    assert F.cycle_wear(M.parse_investment({**base, "capacity_kwh": 0, "extensions": []}), date(2026, 6, 1), 0.9, {}) is None
+
+
+def test_version_du_code_egale_au_manifeste():
+    """v1.0.5 : la fiche des appareils affichait une version vieille de deux publications."""
+    import json
+    import pathlib
+    import re
+
+    dossier = pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "solar_payback"
+    code = re.search(r'^VERSION = "([^"]+)"', (dossier / "const.py").read_text(encoding="utf-8"), re.M).group(1)
+    assert code == json.loads((dossier / "manifest.json").read_text(encoding="utf-8"))["version"]

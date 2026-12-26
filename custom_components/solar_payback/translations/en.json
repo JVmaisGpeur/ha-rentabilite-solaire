@@ -457,6 +457,9 @@
       "storage_cost": {
         "name": "Storage cost"
       },
+      "cycle_wear": {
+        "name": "Wear per delivered kWh"
+      },
       "delivered_energy_cost": {
         "name": "Full price of the delivered kWh"
       },

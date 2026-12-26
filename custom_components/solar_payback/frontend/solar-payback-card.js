@@ -24,7 +24,7 @@ const SP_I18N = {
     today: "Aujourd'hui", month: "Ce mois", year: "Cette année", net: "Coût net",
     curve: "Courbe d'amortissement", gains: "Gains cumulés", costs: "Investissements", projection: "Projection",
     investments: "Par investissement", cost: "Coût net", earned: "Gains", date: "Date", kwh: "€/kWh",
-    batteries: "Batteries", eff: "Rendement", cycles: "Cycles", storage: "Coût de stockage", delivered: "kWh restitué", gain: "Gain net",
+    batteries: "Batteries", eff: "Rendement", cycles: "Cycles", storage: "Coût de stockage", wear: "Usure par kWh", delivered: "kWh restitué", gain: "Gain net",
     overestimated: "surestimé (compteurs internes)",
     monthly: "Bilan mensuel", months12: "12 mois", months24: "24 mois",
     energy: "Énergie", selfCons: "Autoconsommation", selfSuff: "Autoproduction",
@@ -38,7 +38,7 @@ const SP_I18N = {
       summary: "Les gains comptent l'électricité que l'installation vous a évité d'acheter, au prix de chaque heure, plus le surplus revendu. Les prix viennent d'une intégration de tarifs, d'une entité prix ou de votre grille. La date d'amortissement prolonge les gains des 12 derniers mois avec la hausse des prix réglée ; elle reste « provisoire » la première année, faute d'une année complète.",
       curve: "En plein : les gains cumulés. En escalier : ce que vous avez investi, avec un palier à chaque achat ou remplacement. En pointillé : la projection, qui suppose la hausse des prix réglée et la perte de rendement des panneaux. L'amortissement est atteint quand les gains croisent l'escalier.",
       investments: "Chaque investissement est amorti séparément, à partir de sa date. Ajouter une batterie peut reculer la date globale : son coût arrive d'un coup, ses gains viennent au fil des ans. Touchez une ligne pour corriger sa date ou son coût dans Configurer.",
-      batteries: "Rendement mesuré côté prise : ce qui ressort vers la maison pour ce qui est entré. Coût de stockage : l'usure par kWh restitué, qu'un pilote d'énergie peut lire. Un gain négatif veut dire que stocker rapporte moins que revendre, ou que les recharges en heures creuses coûtent trop.",
+      batteries: "Rendement mesuré côté prise : ce qui ressort vers la maison pour ce qui est entré. Coût de stockage : le prix de la batterie réparti sur les kWh qu'elle rendra à son rythme actuel ; il monte quand elle sert peu. Usure par kWh : ce que coûte un kWh restitué de plus, sur les cycles garantis ; c'est elle qu'un pilote d'énergie peut lire. Un gain négatif veut dire que stocker rapporte moins que revendre, ou que les recharges en heures creuses coûtent trop.",
       monthly: "Les gains de chaque mois, par investissement. Quand un prix passé est corrigé (dans l'intégration de tarifs ou dans votre grille), les mois touchés sont recalculés.",
       energy: "Autoconsommation : la part de la production utilisée sur place. Autoproduction : la part de votre consommation couverte par le solaire et les batteries. Sur les 12 derniers mois.",
       estimated: "« Estimé » : une partie du chiffre vient d'une hypothèse. Report d'avant Home Assistant, part solaire de la charge sans les capteurs de provenance, production répartie au prorata des kWc, prix manquant remplacé par le plus proche connu, ou part d'une extension de batterie.",
@@ -52,7 +52,7 @@ const SP_I18N = {
     today: "Today", month: "This month", year: "This year", net: "Net cost",
     curve: "Payback curve", gains: "Cumulative savings", costs: "Investments", projection: "Projection",
     investments: "By investment", cost: "Net cost", earned: "Savings", date: "Date", kwh: "€/kWh",
-    batteries: "Batteries", eff: "Efficiency", cycles: "Cycles", storage: "Storage cost", delivered: "delivered kWh", gain: "Net gain",
+    batteries: "Batteries", eff: "Efficiency", cycles: "Cycles", storage: "Storage cost", wear: "Wear per kWh", delivered: "delivered kWh", gain: "Net gain",
     overestimated: "overestimated (internal meters)",
     monthly: "Monthly results", months12: "12 months", months24: "24 months",
     energy: "Energy", selfCons: "Self-consumption", selfSuff: "Self-sufficiency",
@@ -66,7 +66,7 @@ const SP_I18N = {
       summary: "Savings count the electricity the installation spared you from buying, at each hour's price, plus the surplus sold. Prices come from a tariff integration, a price entity or your grid. The payback date extends the last 12 months' savings with the price rise set; it stays \"provisional\" during the first year, for lack of a full year.",
       curve: "Solid: cumulative savings. Steps: what you invested, with a step at each purchase or replacement. Dotted: the projection, assuming the price rise set and the panels' output loss. Payback is reached when the savings cross the steps.",
       investments: "Each investment is paid back separately, from its own date. Adding a battery can push the overall date back: its cost comes at once, its savings over the years. Tap a line to correct its date or cost in Configure.",
-      batteries: "Efficiency measured at the plug: what comes out to the house for what went in. Storage cost: the wear per delivered kWh, which an energy controller can read. A negative gain means storing earns less than selling, or that off-peak recharges cost too much.",
+      batteries: "Efficiency measured at the plug: what comes out to the house for what went in. Storage cost: the battery price spread over the kWh it will deliver at its current pace; it rises when the battery is little used. Wear per kWh: what one more delivered kWh costs, over the guaranteed cycles; this is the one an energy controller can read. A negative gain means storing earns less than selling, or that off-peak recharges cost too much.",
       monthly: "Each month's savings, by investment. When a past price is corrected (in the tariff integration or in your grid), the months concerned are recalculated.",
       energy: "Self-consumption: the share of the production used on site. Self-sufficiency: the share of your consumption covered by solar and the batteries. Over the last 12 months.",
       estimated: "\"Estimated\": part of the figure comes from an assumption. Figures carried over from before Home Assistant, solar share of the charge without the provenance sensors, production shared by peak power, a missing price replaced by the nearest known one, or a battery extension's share.",
@@ -295,6 +295,7 @@ class SolarPaybackCard extends HTMLElement {
           <span>${spEsc(t.eff)}<b>${b.round_trip_efficiency != null ? this._nf(b.round_trip_efficiency, 0) + " %" : "—"}</b></span>
           <span>${spEsc(t.cycles)}<b>${b.equivalent_cycles != null ? this._nf(b.equivalent_cycles, 0) : "—"}</b></span>
           <span>${spEsc(t.storage)}<b>${b.storage_cost != null ? this._nf(b.storage_cost, 3) + " €" : "—"}</b></span>
+          <span>${spEsc(t.wear)}<b>${b.cycle_wear != null ? this._nf(b.cycle_wear, 3) + " €" : "—"}</b></span>
           <span>${spEsc(t.delivered)}<b>${b.delivered_energy_cost != null ? this._nf(b.delivered_energy_cost, 3) + " €" : "—"}</b></span>
           <span>${spEsc(t.gain)}<b class="${(b.savings_total || 0) < 0 ? "neg" : ""}">${this._money(b.savings_total || 0)}</b></span>
         </div>

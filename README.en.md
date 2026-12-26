@@ -27,7 +27,7 @@ The wizard has five screens: currency, meters (Energy dashboard meters suggested
 | Battery | delivered energy × purchase price − grid charge × purchase price − solar charge × resale price |
 | Hot water router | routed energy × (hot water reference price − resale price) |
 
-Payback: net cost = cost − subsidies + loan interest + expenses + annual fees. Date: last 12 months' savings extended year by year with the price rise and output loss; "provisional" during the first year. Storage cost: battery cost ÷ kWh it will deliver over its life (an energy controller can read it as wear).
+Payback: net cost = cost − subsidies + loan interest + expenses + annual fees. Date: last 12 months' savings extended year by year with the price rise and output loss; "provisional" during the first year. Storage cost: battery cost ÷ kWh it will deliver over its life at the current pace; it rises when the battery is little used. Wear per delivered kWh: battery cost ÷ (capacity × guaranteed cycles × efficiency), whatever the use so far (the one an energy controller can read).
 
 ## Card
 
@@ -44,7 +44,7 @@ Each block has its "i" button. French and English.
 
 ## Interface contract
 
-Stable `translation_key`s: `savings_total`, `savings_today`, `savings_month`, `savings_year`, `net_cost`, `payback_progress`, `payback_date`, `payback_remaining` (each investment + Installation); `energy_cost_actual`, `energy_cost_lifetime` (solar); `storage_cost` (attribute `usable_capacity`), `delivered_energy_cost`, `round_trip_efficiency`, `equivalent_cycles` (battery); `self_consumption_rate`, `self_sufficiency_rate`, `grid_price_now` (Installation).
+Stable `translation_key`s: `savings_total`, `savings_today`, `savings_month`, `savings_year`, `net_cost`, `payback_progress`, `payback_date`, `payback_remaining` (each investment + Installation); `energy_cost_actual`, `energy_cost_lifetime` (solar); `storage_cost` and `cycle_wear` (attribute `usable_capacity`; `cycle_wear`, since 1.0.5, is the only value meant for a decision), `delivered_energy_cost`, `round_trip_efficiency`, `equivalent_cycles` (battery); `self_consumption_rate`, `self_sufficiency_rate`, `grid_price_now` (Installation).
 
 Services: `solar_payback.add_expense`, `solar_payback.rebuild_history`, `solar_payback.export_report`.
 

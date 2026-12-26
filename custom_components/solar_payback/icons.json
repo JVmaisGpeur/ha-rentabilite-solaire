@@ -12,6 +12,7 @@
       "energy_cost_actual": { "default": "mdi:solar-power" },
       "energy_cost_lifetime": { "default": "mdi:solar-power-variant" },
       "storage_cost": { "default": "mdi:battery-heart-variant" },
+      "cycle_wear": { "default": "mdi:battery-minus-variant" },
       "delivered_energy_cost": { "default": "mdi:battery-arrow-down" },
       "round_trip_efficiency": { "default": "mdi:sync" },
       "equivalent_cycles": { "default": "mdi:battery-sync" },

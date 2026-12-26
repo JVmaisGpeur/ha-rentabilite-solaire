@@ -83,3 +83,4 @@ def test_compteurs_de_batterie_recents():
     assert out["history_days"] == 5 and out["provisional"]
     assert abs(out["storage_cost"] - 4000 / (20 * 6000 * out["round_trip_efficiency"] / 100)) < 0.002
     assert out["payback_date"] is not None
+    assert abs(out["cycle_wear"] - 4000 / (20 * 6000 * out["round_trip_efficiency"] / 100)) < 0.0002

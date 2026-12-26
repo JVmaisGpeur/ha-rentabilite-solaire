@@ -6,6 +6,8 @@
                  perte de rendement) jusqu'au croisement ; « provisoire » sous 12 mois
     stockage   = coût net de la batterie ÷ kWh qu'elle rendra dans sa vie
                  (capacité × cycles × rendement, cycles = min(garantis, mesurés/an × durée de vie))
+    usure      = coût net de la batterie ÷ (capacité × cycles garantis × rendement) : ce que
+                 coûte un kWh restitué de plus, quel que soit l'usage fait jusqu'ici
 """
 
 from __future__ import annotations
@@ -166,6 +168,24 @@ def storage_cost(
             continue
         sc = cost / (cap * expected * eff)
         weighted += sc * cap
+        total_cap += cap
+    return weighted / total_cap if total_cap else None
+
+
+def cycle_wear(inv: Investment, today: date, eff: float, cycles_done: dict[str, float]) -> float | None:
+    """Usure d'un kWh restitué de plus (€/kWh) : moyenne des modules pondérée par la capacité.
+
+    Au contraire du coût de stockage, elle ne dépend pas de l'usage : une batterie qui sert peu
+    vieillit quand même, et ce coût déjà payé ne doit pas décourager un cycle de plus. Les frais
+    annuels, dus avec ou sans cycle, n'y entrent pas.
+    """
+    eff = min(max(eff, 0.5), 1.0)
+    total_cap = weighted = 0.0
+    for mid, start, cost, cap, cycles, _life in inv.modules():
+        expected = max(float(cycles), cycles_done.get(mid, 0.0))
+        if start > today or cap <= 0 or expected <= 0:
+            continue
+        weighted += max(0.0, cost) / (expected * eff)
         total_cap += cap
     return weighted / total_cap if total_cap else None
 

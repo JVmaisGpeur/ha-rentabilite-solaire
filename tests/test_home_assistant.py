@@ -74,6 +74,22 @@ async def test_assistant_et_chargement(recorder_mock, hass: HomeAssistant) -> No
     states = [s for s in hass.states.async_all("sensor") if s.entity_id.startswith("sensor.")]
     keys = {s.entity_id for s in states}
     assert any("installation" in k for k in keys), keys
+    # v1.0.5 : usure par kWh, avec la capacité qui sert à pondérer plusieurs batteries ; version affichée à jour
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.loader import async_get_integration
+
+    usure = [e for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+             if e.translation_key == "cycle_wear"]
+    assert len(usure) == 1
+    st = hass.states.get(usure[0].entity_id)
+    assert st.attributes["unit_of_measurement"] == "EUR/kWh"
+    assert "usable_capacity" in st.attributes
+    if st.state not in ("unknown", "unavailable"):
+        assert 0.04 < float(st.state) < 0.1  # 3 500 € ÷ (12 kWh × 6 000 cycles × rendement)
+    version = str((await async_get_integration(hass, DOMAIN)).version)
+    appareils = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert appareils and {a.sw_version for a in appareils} == {version}
     assert hass.services.has_service(DOMAIN, "add_expense")
     assert hass.services.has_service(DOMAIN, "rebuild_history")
     assert hass.services.has_service(DOMAIN, "export_report")

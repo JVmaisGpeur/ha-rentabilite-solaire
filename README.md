@@ -16,7 +16,7 @@ Autonome, elle se sert aussi de ce que d'autres intégrations publient quand ell
 - une intégration de tarifs qui fournit le service `prix_passes` : prix d'achat et de revente de chaque heure passée, corrections de prix suivies automatiquement ;
 - une intégration de batteries qui publie des compteurs côté prise et la part réseau / solaire de la charge ;
 - une intégration de routeur d'eau chaude qui publie l'énergie routée vers le ballon ;
-- dans l'autre sens, un pilote d'énergie peut lire le coût de stockage publié ici comme usure de la batterie.
+- dans l'autre sens, un pilote d'énergie peut lire l'usure par kWh publiée ici (`cycle_wear`).
 
 ## Installation
 
@@ -45,6 +45,7 @@ Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été u
 - **Amortissement** : coût net = coût TTC − aides + intérêts du crédit + dépenses et remplacements + frais annuels cumulés. Taux = gains ÷ coût net. Date estimée : gains des 12 derniers mois prolongés année par année avec la hausse des prix et la perte de rendement ; « provisoire » la première année.
 - **Prix du kWh solaire** : prévu = coût sur toute la vie ÷ production attendue de toute la vie ; réel = part du coût déjà consommée ÷ production mesurée. Exemple : 6 000 €, 4 000 kWh/an, 25 ans, −0,5 %/an → 0,064 €/kWh.
 - **Coût de stockage** : coût de la batterie ÷ kWh qu'elle rendra (capacité × cycles × rendement, cycles = le plus petit de « garantis » et « mesurés par an × durée de vie »). Exemple : 2 500 €, 5 kWh, 250 cycles/an, 10 ans, 90 % → 0,22 €/kWh. Avec des extensions, la moyenne des modules pondérée par la capacité.
+- **Usure par kWh restitué** : coût de la batterie (frais annuels exclus) ÷ (capacité × cycles garantis × rendement). C'est ce que coûte un kWh restitué de plus ; elle ne dépend pas de l'usage fait jusqu'ici, alors que le coût de stockage monte quand la batterie sert peu. Même exemple avec 6 000 cycles garantis : 0,09 €/kWh.
 - **Prix complet du kWh restitué** : coût de stockage + coût de l'énergie chargée ÷ rendement.
 - **« Estimé »** : report d'avant Home Assistant, part solaire de la charge sans capteurs de provenance (solaire tant que la production de l'heure le permet), production répartie au prorata des kWc, prix manquant remplacé par le plus proche connu, part d'une extension.
 
@@ -91,14 +92,15 @@ Clés stables (`translation_key`), en anglais ; noms affichés traduits.
 | `payback_progress` | % | Chacun + Installation | Taux d'amortissement |
 | `payback_date`, `payback_remaining` | date, ans | Chacun + Installation | Date estimée (attribut `provisional`), temps restant |
 | `energy_cost_actual`, `energy_cost_lifetime` | €/kWh | Solaire | Prix du kWh produit, réel et prévu |
-| `storage_cost` | €/kWh | Batterie | Coût de stockage : usure par kWh restitué (attribut `usable_capacity`) |
+| `storage_cost` | €/kWh | Batterie | Coût de stockage : prix de la batterie réparti sur les kWh qu'elle rendra au rythme actuel (attribut `usable_capacity`) |
+| `cycle_wear` | €/kWh | Batterie | Usure d'un kWh restitué de plus, sur les cycles garantis (attribut `usable_capacity`) ; depuis la 1.0.5 |
 | `delivered_energy_cost` | €/kWh | Batterie | Prix complet du kWh restitué |
 | `round_trip_efficiency` | % | Batterie | Rendement mesuré côté prise (attributs `measured`, `overestimated`) |
 | `equivalent_cycles` | cycles | Batterie | Cycles équivalents depuis la mise en service |
 | `self_consumption_rate`, `self_sufficiency_rate` | % | Installation | Autoconsommation et autoproduction, 12 derniers mois |
 | `grid_price_now` | €/kWh | Installation | Prix d'achat utilisé en ce moment |
 
-`storage_cost` est la seule valeur faite pour une décision (l'usure par kWh) ; les autres informent. Chaque capteur porte en attribut `estimated`, et les capteurs d'amortissement `provisional` et la hausse des prix supposée.
+`cycle_wear` est la seule valeur faite pour une décision (recharger ou non) ; les autres informent, `storage_cost` compris. Chaque capteur porte en attribut `estimated`, et les capteurs d'amortissement `provisional` et la hausse des prix supposée.
 
 ## Limites connues
 

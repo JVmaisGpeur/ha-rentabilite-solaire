@@ -122,6 +122,7 @@ def investment_summary(
             equivalent_cycles=cycles[inv.id],
             capacity_kwh=inv.capacity_at(today),
             storage_cost=sc,
+            cycle_wear=F.cycle_wear(inv, today, eff, cycles),
             delivered_energy_cost=F.delivered_energy_cost(sc, c_eur, c_kwh, eff),
             charge_grid_total=_sum(days, inv.id, "charge_grid"),
             charge_solar_total=_sum(days, inv.id, "charge_solar"),

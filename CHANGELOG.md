@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 – non publiée
+
+- **Nouveau capteur « Usure par kWh restitué »** (`cycle_wear`) pour chaque batterie : coût de la batterie ÷ (capacité × cycles garantis × rendement). C'est la valeur à lire par un pilote d'énergie pour décider d'une recharge.
+- **Pourquoi** : après 30 jours de mesures, le coût de stockage se calcule sur les cycles réellement faits. Une batterie qui sert peu en hiver le voyait bondir, et un pilote qui le lisait comme une usure refusait toute recharge au réseau ; la batterie servait alors encore moins. Le coût de stockage garde son calcul et reste affiché, pour information.
+- **Version affichée** : la fiche des appareils montrait 1.0.2 depuis deux versions ; elle suit maintenant la version installée.
+- Rien à nettoyer : aucun capteur ni réglage n'est retiré.
+
 ## 1.0.4 – 25/12/2026
 
 - **Nettoyage à la suppression** : l'historique calculé et les rappels de garantie sont effacés avec les entités. Une mise à jour ou un redémarrage garde tout ; vos compteurs ne sont pas touchés. Aucun changement de calcul.

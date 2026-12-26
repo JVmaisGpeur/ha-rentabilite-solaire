@@ -457,6 +457,9 @@
       "storage_cost": {
         "name": "Coût de stockage"
       },
+      "cycle_wear": {
+        "name": "Usure par kWh restitué"
+      },
       "delivered_energy_cost": {
         "name": "Prix complet du kWh restitué"
       },

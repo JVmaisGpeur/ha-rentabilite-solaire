@@ -77,6 +77,8 @@ DESCRIPTIONS: tuple[PaybackDescription, ...] = (
                        suggested_display_precision=3, value=_v("energy_cost_lifetime")),
     PaybackDescription(key="storage_cost", kinds=(BATTERY,), unit_kind=PRICE, state_class=SensorStateClass.MEASUREMENT,
                        suggested_display_precision=3, value=_v("storage_cost")),
+    PaybackDescription(key="cycle_wear", kinds=(BATTERY,), unit_kind=PRICE, state_class=SensorStateClass.MEASUREMENT,
+                       suggested_display_precision=3, value=_v("cycle_wear")),
     PaybackDescription(key="delivered_energy_cost", kinds=(BATTERY,), unit_kind=PRICE, state_class=SensorStateClass.MEASUREMENT,
                        suggested_display_precision=3, value=_v("delivered_energy_cost")),
     PaybackDescription(key="round_trip_efficiency", kinds=(BATTERY,), native_unit_of_measurement=PERCENTAGE,
@@ -183,7 +185,7 @@ class PaybackSensor(SensorEntity):
             attrs.update(expected_kwh_year=d.get("expected_kwh_year"), discount=self.mgr.cfg.get(CONF_DISCOUNT))
         if key == "energy_cost_actual":
             attrs["production_total"] = d.get("production_total")
-        if key == "storage_cost":
+        if key in ("storage_cost", "cycle_wear"):
             # lisible par un pilote d'énergie pour pondérer plusieurs batteries
             attrs.update(usable_capacity=d.get("capacity_kwh"), equivalent_cycles=d.get("equivalent_cycles"))
         if key == "round_trip_efficiency":
