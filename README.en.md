@@ -31,6 +31,8 @@ Payback: net cost = cost − subsidies + loan interest + expenses + annual fees.
 
 ## Card
 
+<p align="center"><img src="docs/apercu-carte-en.png" alt="Solar payback card. Preview with sample values" width="520"></p>
+
 ```yaml
 type: custom:solar-payback-card
 show_curve: true

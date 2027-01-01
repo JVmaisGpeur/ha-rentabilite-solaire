@@ -57,6 +57,8 @@ Chaque kWh est valorisé au prix qu'il aurait coûté au moment où il a été u
 
 ## Carte
 
+<p align="center"><img src="docs/apercu-carte.png" alt="Carte Rentabilité solaire. Aperçu avec des valeurs d'exemple" width="520"></p>
+
 Livrée avec l'intégration et chargée toute seule :
 
 ```yaml
