@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 – 02/01/2027
+
+- **Page affichée par HACS / la boutique de Home Assistant** : cette page est celle de la version installée. Elle est remise à jour, et ses images viennent désormais de la dernière version : avant une mise à jour, vous voyez la carte qui va s'installer. Aucun changement dans l'intégration, rien à nettoyer. / The page shown by HACS is the one of the installed version: it is now up to date and its images always come from the latest version. No change in the integration.
+
 ## 1.0.5 – 26/12/2026
 
 - **Nouveau capteur « Usure par kWh restitué »** (`cycle_wear`) pour chaque batterie : coût de la batterie ÷ (capacité × cycles garantis × rendement). C'est la valeur à lire par un pilote d'énergie pour décider d'une recharge.

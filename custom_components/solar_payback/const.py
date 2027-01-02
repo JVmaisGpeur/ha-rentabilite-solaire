@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "solar_payback"
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 PLATFORMS = ["sensor"]
 STORE_VERSION = 1
 
